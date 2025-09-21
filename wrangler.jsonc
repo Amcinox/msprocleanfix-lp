@@ -18,7 +18,7 @@
     }
   ],
   "vars": {
-    "WEBSITE_ID": "website_id"
+    "WEBSITE_ID": "demo_website_id"
   },
   "d1_databases": [
     {

@@ -19,8 +19,8 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./env.d.ts",
     "db:sync": "rm -rf .wrangler/state/v3/d1 && wrangler d1 export usepromptly-dev --remote --output=./temp-db.sql && wrangler d1 execute usepromptly-dev --file=./temp-db.sql && rm ./temp-db.sql && echo '✅ Database synced successfully!'",
     "kv:sync": "node -e \"const { execSync } = require('child_process'); const keys = JSON.parse(execSync('npx wrangler kv key list --namespace-id=ba5a30ae802146aaaf33d7fac9e850f0 --remote', {encoding: 'utf8'})); const kvData = []; for (const key of keys) { try { const value = execSync('npx wrangler kv key get \\'' + key.name + '\\' --namespace-id=ba5a30ae802146aaaf33d7fac9e850f0 --remote', {encoding: 'utf8'}).trim(); kvData.push({key: key.name, value: value, metadata: key.metadata}); } catch(e) { console.warn('Failed to get key:', key.name); } } require('fs').writeFileSync('./temp-kv-data.json', JSON.stringify(kvData, null, 2)); console.log('Downloaded', kvData.length, 'KV pairs');\" && npx wrangler kv bulk put ./temp-kv-data.json --namespace-id=ba5a30ae802146aaaf33d7fac9e850f0 && rm ./temp-kv-data.json && echo '✅ KV synced successfully!'",
-    "seed": "node scripts/seed.js",
-    "seed:dev": "NODE_ENV=development node scripts/seed.js",
+    "seed": "bun scripts/setup/seed.js",
+    "seed:dev": "NODE_ENV=development bun scripts/setup/seed.js",
     "sync": "npm run db:sync && npm run kv:sync && echo '🎉 Full sync completed! Database and KV are now up to date.'"
   },
   "lint-staged": {

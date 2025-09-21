@@ -70,8 +70,8 @@ export default function CategoriesPage() {
                             key={pageNum}
                             href={`/categories?page=${pageNum}${search ? `&search=${search}` : ''}`}
                             className={`px-3 py-1 rounded border ${pageNum === page
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'hover:bg-muted'
+                                ? 'bg-primary text-primary-foreground'
+                                : 'hover:bg-muted'
                                 }`}
                         >
                             {pageNum}

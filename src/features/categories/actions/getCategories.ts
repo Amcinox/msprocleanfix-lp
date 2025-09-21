@@ -21,7 +21,7 @@ export async function getCategories(params: GetCategoriesClient): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
-        const { filters = {}, pagination = { page: 1, limit: 12 } } = params
+        const { filters = {}, pagination = { page: 1, limit: 12 }, sortBy = 'name', sortOrder = 'asc' } = params
         const { page, limit } = pagination
         const offset = (page - 1) * limit
 
@@ -57,7 +57,7 @@ export async function getCategories(params: GetCategoriesClient): Promise<{
       LEFT JOIN articles a ON c.id = a.categoryId AND a.websiteId = ? AND a.status = 'published'
       ${whereClause}
       GROUP BY c.id
-      ORDER BY c.name ASC
+      ORDER BY c.${sortBy} ${sortOrder.toUpperCase()}
       LIMIT ? OFFSET ?
     `
 
@@ -70,8 +70,7 @@ export async function getCategories(params: GetCategoriesClient): Promise<{
             articlesCount: parseInt(row.articlesCount) || 0,
         }))
 
-        console.log('Fetched categories:', categories)
-
+        console.log({ categories })
         return {
             categories,
             pagination: {

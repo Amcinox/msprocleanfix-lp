@@ -26,25 +26,25 @@ export const authorFilterSchema = baseFilterSchema.extend({
 })
 
 export const getAuthorsSchema = z.object({
-  websiteId: z.string(),
-  page: z.number().min(1).default(1),
-  limit: z.number().min(1).max(100).default(10),
-  search: z.string().optional(),
+    websiteId: z.string(),
+    page: z.number().min(1).default(1),
+    limit: z.number().min(1).max(100).default(10),
+    search: z.string().optional(),
 })
 
 export const getAuthorsClientSchema = z.object({
-  page: z.number().min(1).default(1),
-  limit: z.number().min(1).max(100).default(10),
-  search: z.string().optional(),
+    page: z.number().min(1).default(1),
+    limit: z.number().min(1).max(100).default(10),
+    search: z.string().optional(),
 })
 
 export const getAuthorSchema = z.object({
-  websiteId: z.string(),
-  id: z.string(),
+    websiteId: z.string(),
+    id: z.string(),
 })
 
 export const getAuthorClientSchema = z.object({
-  id: z.string(),
+    id: z.string(),
 })
 
 export const authorWithCountSchema = authorSchema.extend({

@@ -21,10 +21,10 @@ export async function getArticles(params: GetArticlesClient): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
-        const { 
-            page = 1, 
-            limit = 12, 
-            sortBy = 'publishedAt', 
+        const {
+            page = 1,
+            limit = 12,
+            sortBy = 'publishedAt',
             sortOrder = 'desc',
             categorySlug,
             authorSlug,
