@@ -6,15 +6,12 @@ import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
-const WEBSITE_ID = process.env.NEXT_PUBLIC_WEBSITE_ID || 'cmejzl4el0003pimiur6mp9hh'
-
 export default function CategoriesPage() {
     const searchParams = useSearchParams()
     const page = parseInt(searchParams.get('page') || '1')
     const search = searchParams.get('search')
 
     const { data, isLoading, error } = useCategories({
-        websiteId: WEBSITE_ID,
         pagination: { page, limit: 12 },
         sortBy: 'name',
         sortOrder: 'asc',

@@ -30,6 +30,23 @@ export const getPagesSchema = z.object({
     sortOrder: z.enum(['asc', 'desc']).default('asc'),
 }).merge(websiteContextSchema)
 
+export const getPagesClientSchema = z.object({
+    page: z.number().min(1).default(1),
+    limit: z.number().min(1).max(100).default(10),
+    sortBy: z.enum(['title', 'createdAt', 'updatedAt']).default('title'),
+    sortOrder: z.enum(['asc', 'desc']).default('asc'),
+    search: z.string().optional(),
+})
+
+export const getPageBySlugSchema = z.object({
+    slug: z.string(),
+    websiteId: z.string(),
+})
+
+export const getPageBySlugClientSchema = z.object({
+    slug: z.string(),
+})
+
 export const pageWithSeoSchema = pageSchema.extend({
     seo: seoSchema.nullable(),
 })
@@ -39,4 +56,7 @@ export type CreatePage = z.infer<typeof createPageSchema>
 export type UpdatePage = z.infer<typeof updatePageSchema>
 export type PageFilter = z.infer<typeof pageFilterSchema>
 export type GetPages = z.infer<typeof getPagesSchema>
+export type GetPagesClient = z.infer<typeof getPagesClientSchema>
+export type GetPageBySlug = z.infer<typeof getPageBySlugSchema>
+export type GetPageBySlugClient = z.infer<typeof getPageBySlugClientSchema>
 export type PageWithSeo = z.infer<typeof pageWithSeoSchema>

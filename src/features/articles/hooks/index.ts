@@ -7,20 +7,20 @@ import {
     getRelatedArticles
 } from '../actions'
 import type {
-    GetArticles
+    GetArticlesClient
 } from '../schemas'
 
 // Query Keys
 export const articleKeys = {
     all: ['articles'] as const,
     lists: () => [...articleKeys.all, 'list'] as const,
-    list: (filters: GetArticles) => [...articleKeys.lists(), filters] as const,
+    list: (filters: GetArticlesClient) => [...articleKeys.lists(), filters] as const,
     details: () => [...articleKeys.all, 'detail'] as const,
     detail: (slug: string) => [...articleKeys.details(), slug] as const,
     related: (articleId: string, categoryId: string | null, limit?: number) =>
         [...articleKeys.all, 'related', articleId, categoryId, limit] as const,
 }// Hooks
-export function useArticles(params: GetArticles) {
+export function useArticles(params: GetArticlesClient) {
     return useQuery({
         queryKey: articleKeys.list(params),
         queryFn: () => getArticles(params),

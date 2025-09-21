@@ -6,18 +6,18 @@ import {
     getCategoryBySlug
 } from '../actions'
 import type {
-    GetCategories
+    GetCategoriesClient
 } from '../schemas'
 
 // Query Keys
 export const categoryKeys = {
     all: ['categories'] as const,
     lists: () => [...categoryKeys.all, 'list'] as const,
-    list: (filters: GetCategories) => [...categoryKeys.lists(), filters] as const,
+    list: (filters: GetCategoriesClient) => [...categoryKeys.lists(), filters] as const,
     details: () => [...categoryKeys.all, 'detail'] as const,
     detail: (slug: string) => [...categoryKeys.details(), slug] as const,
 }// Hooks
-export function useCategories(params: GetCategories) {
+export function useCategories(params: GetCategoriesClient) {
     return useQuery({
         queryKey: categoryKeys.list(params),
         queryFn: () => getCategories(params),

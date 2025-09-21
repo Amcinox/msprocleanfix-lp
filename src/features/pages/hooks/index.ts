@@ -6,18 +6,18 @@ import {
     getPageBySlug
 } from '../actions'
 import type {
-    GetPages
+    GetPagesClient
 } from '../schemas'
 
 // Query Keys
 export const pageKeys = {
     all: ['pages'] as const,
     lists: () => [...pageKeys.all, 'list'] as const,
-    list: (filters: GetPages) => [...pageKeys.lists(), filters] as const,
+    list: (filters: GetPagesClient) => [...pageKeys.lists(), filters] as const,
     details: () => [...pageKeys.all, 'detail'] as const,
     detail: (slug: string) => [...pageKeys.details(), slug] as const,
 }// Hooks
-export function usePages(params: GetPages) {
+export function usePages(params: GetPagesClient) {
     return useQuery({
         queryKey: pageKeys.list(params),
         queryFn: () => getPages(params),

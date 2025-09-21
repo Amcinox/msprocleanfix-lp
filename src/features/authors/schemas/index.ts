@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { timestampSchema, websiteContextSchema, baseFilterSchema, paginationInputSchema } from '../../shared/schemas/common'
+import { timestampSchema, websiteContextSchema, baseFilterSchema } from '../../shared/schemas/common'
 
 export const authorSchema = z.object({
     id: z.string(),
@@ -26,11 +26,26 @@ export const authorFilterSchema = baseFilterSchema.extend({
 })
 
 export const getAuthorsSchema = z.object({
-    filters: authorFilterSchema.optional(),
-    pagination: paginationInputSchema.optional(),
-    sortBy: z.enum(['name', 'createdAt']).default('name'),
-    sortOrder: z.enum(['asc', 'desc']).default('asc'),
-}).merge(websiteContextSchema)
+  websiteId: z.string(),
+  page: z.number().min(1).default(1),
+  limit: z.number().min(1).max(100).default(10),
+  search: z.string().optional(),
+})
+
+export const getAuthorsClientSchema = z.object({
+  page: z.number().min(1).default(1),
+  limit: z.number().min(1).max(100).default(10),
+  search: z.string().optional(),
+})
+
+export const getAuthorSchema = z.object({
+  websiteId: z.string(),
+  id: z.string(),
+})
+
+export const getAuthorClientSchema = z.object({
+  id: z.string(),
+})
 
 export const authorWithCountSchema = authorSchema.extend({
     articlesCount: z.number().default(0),
@@ -49,5 +64,8 @@ export type CreateAuthor = z.infer<typeof createAuthorSchema>
 export type UpdateAuthor = z.infer<typeof updateAuthorSchema>
 export type AuthorFilter = z.infer<typeof authorFilterSchema>
 export type GetAuthors = z.infer<typeof getAuthorsSchema>
+export type GetAuthorsClient = z.infer<typeof getAuthorsClientSchema>
+export type GetAuthor = z.infer<typeof getAuthorSchema>
+export type GetAuthorClient = z.infer<typeof getAuthorClientSchema>
 export type AuthorWithCount = z.infer<typeof authorWithCountSchema>
 export type AuthorSocial = z.infer<typeof authorSocialSchema>

@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetAuthors, AuthorWithCount } from '../schemas'
+import { GetAuthorsClient, AuthorWithCount } from '../schemas'
 
-export async function getAuthors(params: GetAuthors): Promise<{
+export async function getAuthors(params: GetAuthorsClient): Promise<{
     authors: AuthorWithCount[]
     pagination: {
         page: number
@@ -21,22 +21,16 @@ export async function getAuthors(params: GetAuthors): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
-        const { filters = {}, pagination = { page: 1, limit: 12 } } = params
-        const { page, limit } = pagination
+        const { page = 1, limit = 12, search } = params
         const offset = (page - 1) * limit
 
         // Build WHERE clause
         let whereClause = 'WHERE a.websiteId = ?'
         const whereParams: any[] = [websiteId]
 
-        if (filters.search) {
+        if (search) {
             whereClause += ' AND (a.name LIKE ? OR a.bio LIKE ?)'
-            whereParams.push(`%${filters.search}%`, `%${filters.search}%`)
-        }
-
-        if (filters.createdBy) {
-            whereClause += ' AND a.createdBy = ?'
-            whereParams.push(filters.createdBy)
+            whereParams.push(`%${search}%`, `%${search}%`)
         }
 
         // Get total count

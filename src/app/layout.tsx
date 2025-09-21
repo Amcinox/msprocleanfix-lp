@@ -7,7 +7,6 @@ import { cookies } from 'next/headers';
 import { cn } from '@/lib/utils';
 import { fontVariables } from '@/lib/font';
 import { getWebsiteConfig } from '@/features/website/actions';
-import { websiteKeys } from '@/features/website/hooks';
 import Navbar from '@/layout/landing/Navbar';
 import Footer from '@/layout/landing/Footer';
 import './globals.css';
@@ -74,12 +73,12 @@ export default async function RootLayout({
         <NextTopLoader showSpinner={false} />
         <NuqsAdapter>
           <Providers activeThemeValue={activeThemeValue as string} websiteConfig={websiteConfig}>
+            <Navbar />
             <main className="min-h-screen bg-background text-foreground overflow-hidden">
-              <Navbar />
               <Toaster />
               {children}
-              <Footer />
             </main>
+            <Footer />
           </Providers>
         </NuqsAdapter>
       </body>

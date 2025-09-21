@@ -49,6 +49,19 @@ export const getArticlesSchema = z.object({
     sortOrder: z.enum(['asc', 'desc']).default('desc'),
 })
 
+export const getArticlesClientSchema = z.object({
+    page: z.number().min(1).default(1),
+    limit: z.number().min(1).max(100).default(10),
+    sortBy: z.enum(['publishedAt', 'createdAt', 'title']).default('publishedAt'),
+    sortOrder: z.enum(['asc', 'desc']).default('desc'),
+    categorySlug: z.string().optional(),
+    authorSlug: z.string().optional(),
+    search: z.string().optional(),
+    tags: z.array(z.string()).optional(),
+    publishedAfter: z.string().optional(),
+    publishedBefore: z.string().optional(),
+})
+
 export const articleWithRelationsSchema = articleSchema.extend({
     seo: seoSchema.nullable(),
     category: categorySchema.nullable(),
@@ -90,5 +103,6 @@ export type CreateArticle = z.infer<typeof createArticleSchema>
 export type UpdateArticle = z.infer<typeof updateArticleSchema>
 export type ArticleFilter = z.infer<typeof articleFilterSchema>
 export type GetArticles = z.infer<typeof getArticlesSchema>
+export type GetArticlesClient = z.infer<typeof getArticlesClientSchema>
 export type ArticleWithRelations = z.infer<typeof articleWithRelationsSchema>
 export type ArticleListItem = z.infer<typeof articleListItemSchema>

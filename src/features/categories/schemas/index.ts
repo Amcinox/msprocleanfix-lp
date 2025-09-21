@@ -32,6 +32,14 @@ export const getCategoriesSchema = z.object({
     sortOrder: z.enum(['asc', 'desc']).default('asc'),
 }).merge(websiteContextSchema)
 
+// Client-side schema without websiteId (server gets it from environment)
+export const getCategoriesClientSchema = z.object({
+    filters: categoryFilterSchema.optional(),
+    pagination: paginationInputSchema.optional(),
+    sortBy: z.enum(['name', 'createdAt']).default('name'),
+    sortOrder: z.enum(['asc', 'desc']).default('asc'),
+})
+
 export const categoryWithCountSchema = categorySchema.extend({
     articlesCount: z.number().default(0),
 })
@@ -41,4 +49,5 @@ export type CreateCategory = z.infer<typeof createCategorySchema>
 export type UpdateCategory = z.infer<typeof updateCategorySchema>
 export type CategoryFilter = z.infer<typeof categoryFilterSchema>
 export type GetCategories = z.infer<typeof getCategoriesSchema>
+export type GetCategoriesClient = z.infer<typeof getCategoriesClientSchema>
 export type CategoryWithCount = z.infer<typeof categoryWithCountSchema>

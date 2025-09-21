@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetPages, PageWithSeo } from '../schemas'
+import { GetPagesClient, PageWithSeo } from '../schemas'
 
-export async function getPages(params: GetPages): Promise<{
+export async function getPages(params: GetPagesClient): Promise<{
     pages: PageWithSeo[]
     pagination: {
         page: number
@@ -21,22 +21,16 @@ export async function getPages(params: GetPages): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
-        const { filters = {}, pagination = { page: 1, limit: 12 } } = params
-        const { page, limit } = pagination
+        const { page = 1, limit = 12, search, sortBy = 'title', sortOrder = 'asc' } = params
         const offset = (page - 1) * limit
 
         // Build WHERE clause
         let whereClause = 'WHERE p.websiteId = ?'
         const whereParams: any[] = [websiteId]
 
-        if (filters.search) {
+        if (search) {
             whereClause += ' AND (p.title LIKE ? OR p.content LIKE ?)'
-            whereParams.push(`%${filters.search}%`, `%${filters.search}%`)
-        }
-
-        if (filters.status) {
-            whereClause += ' AND p.status = ?'
-            whereParams.push(filters.status)
+            whereParams.push(`%${search}%`, `%${search}%`)
         }
 
         // Get total count
@@ -47,6 +41,12 @@ export async function getPages(params: GetPages): Promise<{
     `
         const countResult = await db.prepare(countQuery).bind(...whereParams).first()
         const total = Number(countResult?.total) || 0
+
+        // Build ORDER BY clause
+        const validSortColumns = ['title', 'createdAt', 'updatedAt']
+        const validSortOrder = ['asc', 'desc']
+        const orderBy = validSortColumns.includes(sortBy) ? sortBy : 'title'
+        const order = validSortOrder.includes(sortOrder) ? sortOrder : 'asc'
 
         // Get pages with SEO
         const query = `
@@ -59,7 +59,7 @@ export async function getPages(params: GetPages): Promise<{
       FROM pages p
       LEFT JOIN seo s ON p.seoId = s.id
       ${whereClause}
-      ORDER BY p.createdAt DESC
+      ORDER BY p.${orderBy} ${order.toUpperCase()}
       LIMIT ? OFFSET ?
     `
 

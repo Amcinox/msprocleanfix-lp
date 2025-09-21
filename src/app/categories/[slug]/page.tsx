@@ -25,13 +25,12 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     const { data: category, isLoading: categoryLoading, error: categoryError } = useCategoryBySlug(slug)
 
     const { data: articlesData, isLoading: articlesLoading, error: articlesError } = useArticles({
-        pagination: { page, limit: 12 },
+        page,
+        limit: 12,
         sortBy: 'publishedAt',
         sortOrder: 'desc',
-        filters: {
-            categorySlug: slug,
-            search: search || undefined,
-        }
+        categorySlug: slug,
+        search: search || undefined,
     })
 
     if (categoryLoading) return <div>Loading category...</div>

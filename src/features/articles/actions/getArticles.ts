@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetArticles, ArticleListItem } from '../schemas'
+import { GetArticlesClient, ArticleListItem } from '../schemas'
 
-export async function getArticles(params: GetArticles): Promise<{
+export async function getArticles(params: GetArticlesClient): Promise<{
     articles: ArticleListItem[]
     pagination: {
         page: number
@@ -21,61 +21,63 @@ export async function getArticles(params: GetArticles): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
-        const { filters = {}, pagination = { page: 1, limit: 12 }, sortBy = 'publishedAt', sortOrder = 'desc' } = params
-        const { page, limit } = pagination
+        const { 
+            page = 1, 
+            limit = 12, 
+            sortBy = 'publishedAt', 
+            sortOrder = 'desc',
+            categorySlug,
+            authorSlug,
+            search,
+            tags,
+            publishedAfter,
+            publishedBefore
+        } = params
         const offset = (page - 1) * limit
 
         // Build WHERE clause
         let whereClause = 'WHERE a.websiteId = ?'
         const whereParams: any[] = [websiteId]
 
-        if (filters.search) {
+        if (search) {
             whereClause += ' AND (a.title LIKE ? OR a.content LIKE ?)'
-            whereParams.push(`%${filters.search}%`, `%${filters.search}%`)
+            whereParams.push(`%${search}%`, `%${search}%`)
         }
 
-        if (filters.status) {
-            whereClause += ' AND a.status = ?'
-            whereParams.push(filters.status)
-        } else {
-            whereClause += " AND a.status = 'published'"
+        whereClause += " AND a.status = 'published'"
+
+        if (categorySlug) {
+            whereClause += ' AND c.slug = ?'
+            whereParams.push(categorySlug)
         }
 
-        if (filters.categoryId) {
-            whereClause += ' AND a.categoryId = ?'
-            whereParams.push(filters.categoryId)
+        if (authorSlug) {
+            whereClause += ' AND au.slug = ?'
+            whereParams.push(authorSlug)
         }
 
-        if (filters.authorId) {
-            whereClause += ' AND a.authorId = ?'
-            whereParams.push(filters.authorId)
-        }
-
-        if (filters.tags && filters.tags.length > 0) {
-            const tagConditions = filters.tags.map(() => 'a.tags LIKE ?').join(' OR ')
+        if (tags && tags.length > 0) {
+            const tagConditions = tags.map(() => 'a.tags LIKE ?').join(' OR ')
             whereClause += ` AND (${tagConditions})`
-            filters.tags.forEach(tag => whereParams.push(`%"${tag}"%`))
+            tags.forEach(tag => whereParams.push(`%"${tag}"%`))
         }
 
-        if (filters.articleType) {
-            whereClause += ' AND a.articleType = ?'
-            whereParams.push(filters.articleType)
-        }
-
-        if (filters.publishedAfter) {
+        if (publishedAfter) {
             whereClause += ' AND a.publishedAt >= ?'
-            whereParams.push(filters.publishedAfter)
+            whereParams.push(publishedAfter)
         }
 
-        if (filters.publishedBefore) {
+        if (publishedBefore) {
             whereClause += ' AND a.publishedAt <= ?'
-            whereParams.push(filters.publishedBefore)
+            whereParams.push(publishedBefore)
         }
 
         // Get total count
         const countQuery = `
       SELECT COUNT(*) as total 
       FROM articles a 
+      LEFT JOIN categories c ON a.categoryId = c.id
+      LEFT JOIN authors au ON a.authorId = au.id
       ${whereClause}
     `
         const countResult = await db.prepare(countQuery).bind(...whereParams).first()

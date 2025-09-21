@@ -6,18 +6,18 @@ import {
     getAuthorBySlug
 } from '../actions'
 import type {
-    GetAuthors
+    GetAuthorsClient
 } from '../schemas'
 
 // Query Keys
 export const authorKeys = {
     all: ['authors'] as const,
     lists: () => [...authorKeys.all, 'list'] as const,
-    list: (filters: GetAuthors) => [...authorKeys.lists(), filters] as const,
+    list: (filters: GetAuthorsClient) => [...authorKeys.lists(), filters] as const,
     details: () => [...authorKeys.all, 'detail'] as const,
     detail: (slug: string) => [...authorKeys.details(), slug] as const,
 }// Hooks
-export function useAuthors(params: GetAuthors) {
+export function useAuthors(params: GetAuthorsClient) {
     return useQuery({
         queryKey: authorKeys.list(params),
         queryFn: () => getAuthors(params),

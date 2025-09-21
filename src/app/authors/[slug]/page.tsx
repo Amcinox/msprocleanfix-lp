@@ -25,13 +25,12 @@ export default function AuthorPage({ params }: AuthorPageProps) {
     const { data: author, isLoading: authorLoading, error: authorError } = useAuthorBySlug(slug)
 
     const { data: articlesData, isLoading: articlesLoading, error: articlesError } = useArticles({
-        pagination: { page, limit: 12 },
+        page,
+        limit: 12,
         sortBy: 'publishedAt',
         sortOrder: 'desc',
-        filters: {
-            authorSlug: slug,
-            search: search || undefined,
-        }
+        authorSlug: slug,
+        search: search || undefined,
     })
 
     if (authorLoading) return <div>Loading author...</div>

@@ -126,28 +126,10 @@ async function seedConfig() {
     console.log('🔧 Seeding website configuration...');
 
     try {
-        // Store config in KV for fast access
-        await kv.put('config', websiteConfig, {
+        // Store config in KV with the proper key format
+        await kv.put('configuration', websiteConfig, {
             metadata: { type: 'website_config', version: '1.0' }
         });
-
-        // Also store in D1 for persistence
-        await d1.execute(`
-      INSERT INTO website_configs (
-        id, website_id, general, seo, theme, navigation, social, 
-        created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [{
-            id: `config_${WEBSITE_ID}`,
-            website_id: WEBSITE_ID,
-            general: JSON.stringify(websiteConfig.general),
-            seo: JSON.stringify(websiteConfig.seo),
-            theme: JSON.stringify(websiteConfig.theme),
-            navigation: JSON.stringify(websiteConfig.navigation),
-            social: JSON.stringify(websiteConfig.social),
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-        }]);
 
         console.log('✅ Website configuration seeded successfully');
     } catch (error) {
@@ -192,9 +174,6 @@ async function seedCategories() {
 
         await d1.batch(seoStatements);
 
-        // Cache categories in KV
-        await kv.put('categories', categories);
-
         console.log(`✅ ${categories.length} categories seeded successfully`);
     } catch (error) {
         console.error('❌ Error seeding categories:', error.message);
@@ -237,9 +216,6 @@ async function seedAuthors() {
         }));
 
         await d1.batch(seoStatements);
-
-        // Cache authors in KV
-        await kv.put('authors', authors);
 
         console.log(`✅ ${authors.length} authors seeded successfully`);
     } catch (error) {
@@ -285,14 +261,6 @@ async function seedArticles() {
 
         await d1.batch(seoStatements);
 
-        // Cache latest articles in KV
-        const latestArticles = articles
-            .filter(article => article.status === 'published')
-            .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
-            .slice(0, 10);
-
-        await kv.put('latest_articles', latestArticles);
-
         console.log(`✅ ${articles.length} articles seeded successfully`);
     } catch (error) {
         console.error('❌ Error seeding articles:', error.message);
@@ -337,161 +305,15 @@ async function seedPages() {
 
         await d1.batch(seoStatements);
 
-        // Cache pages in KV
-        await kv.put('pages', pages);
-
         console.log(`✅ ${pages.length} pages seeded successfully`);
     } catch (error) {
         console.error('❌ Error seeding pages:', error.message);
     }
 }
 
-async function createSearchIndex() {
-    console.log('🔍 Creating search index...');
-
-    try {
-        // Create search index for articles
-        const searchIndex = articles
-            .filter(article => article.status === 'published')
-            .map(article => ({
-                id: article.id,
-                type: 'article',
-                title: article.title,
-                slug: article.slug,
-                excerpt: article.excerpt,
-                content: article.content.replace(/<[^>]*>/g, ''), // Strip HTML
-                tags: JSON.parse(article.tags),
-                categoryId: article.categoryId,
-                authorId: article.authorId,
-                publishedAt: article.publishedAt
-            }));
-
-        // Add pages to search index
-        const pageIndex = pages
-            .filter(page => page.status === 'published')
-            .map(page => ({
-                id: page.id,
-                type: 'page',
-                title: page.title,
-                slug: page.slug,
-                excerpt: page.excerpt,
-                content: page.content.replace(/<[^>]*>/g, ''), // Strip HTML
-                pageType: page.pageType,
-                publishedAt: page.publishedAt
-            }));
-
-        const fullIndex = [...searchIndex, ...pageIndex];
-
-        await kv.put('search_index', fullIndex, {
-            metadata: {
-                type: 'search_index',
-                items: fullIndex.length,
-                lastUpdated: new Date().toISOString()
-            }
-        });
-
-        console.log(`✅ Search index created with ${fullIndex.length} items`);
-    } catch (error) {
-        console.error('❌ Error creating search index:', error.message);
-    }
-}
-
-async function createSitemap() {
-    console.log('🗺️  Creating sitemap data...');
-
-    try {
-        const sitemapData = {
-            pages: pages
-                .filter(page => page.status === 'published')
-                .map(page => ({
-                    url: `/${page.slug}`,
-                    lastModified: page.updatedAt,
-                    changeFrequency: 'monthly',
-                    priority: page.pageType === 'standard' ? 0.8 : 0.6
-                })),
-            articles: articles
-                .filter(article => article.status === 'published')
-                .map(article => ({
-                    url: `/articles/${article.slug}`,
-                    lastModified: article.updatedAt,
-                    changeFrequency: 'weekly',
-                    priority: 0.9
-                })),
-            categories: categories.map(category => ({
-                url: `/categories/${category.slug}`,
-                lastModified: new Date().toISOString(),
-                changeFrequency: 'weekly',
-                priority: 0.7
-            })),
-            authors: authors.map(author => ({
-                url: `/authors/${author.username}`,
-                lastModified: new Date().toISOString(),
-                changeFrequency: 'monthly',
-                priority: 0.6
-            }))
-        };
-
-        await kv.put('sitemap_data', sitemapData, {
-            metadata: {
-                type: 'sitemap',
-                generated: new Date().toISOString()
-            }
-        });
-
-        console.log('✅ Sitemap data created successfully');
-    } catch (error) {
-        console.error('❌ Error creating sitemap:', error.message);
-    }
-}
-
-// Analytics and cache warming
-async function warmCache() {
-    console.log('🔥 Warming cache with frequently accessed data...');
-
-    try {
-        // Popular articles (mock analytics data)
-        const popularArticles = articles
-            .filter(article => article.status === 'published')
-            .slice(0, 5)
-            .map((article, index) => ({
-                ...article,
-                views: Math.floor(Math.random() * 10000) + 1000,
-                rank: index + 1
-            }));
-
-        await kv.put('popular_articles', popularArticles);
-
-        // Featured content
-        const featuredContent = {
-            articles: articles.filter(article =>
-                article.status === 'published' &&
-                ['tutorial', 'guide'].includes(article.articleType)
-            ).slice(0, 3),
-            categories: categories.slice(0, 4)
-        };
-
-        await kv.put('featured_content', featuredContent);
-
-        // Stats
-        const stats = {
-            totalArticles: articles.filter(a => a.status === 'published').length,
-            totalPages: pages.filter(p => p.status === 'published').length,
-            totalCategories: categories.length,
-            totalAuthors: authors.length,
-            lastUpdated: new Date().toISOString()
-        };
-
-        await kv.put('site_stats', stats);
-
-        console.log('✅ Cache warmed successfully');
-    } catch (error) {
-        console.error('❌ Error warming cache:', error.message);
-    }
-}
-
 // Main seed function
 async function seed() {
-    console.log('🚀 Starting seed process...');
+    console.log(' Starting seed process...');
     console.log(`📍 Target Website ID: ${WEBSITE_ID}`);
     console.log('='.repeat(50));
 
@@ -501,9 +323,6 @@ async function seed() {
         await seedAuthors();
         await seedArticles();
         await seedPages();
-        await createSearchIndex();
-        await createSitemap();
-        await warmCache();
 
         console.log('='.repeat(50));
         console.log('🎉 Seed process completed successfully!');
@@ -512,9 +331,7 @@ async function seed() {
         console.log(`   • ${authors.length} authors`);
         console.log(`   • ${articles.length} articles`);
         console.log(`   • ${pages.length} pages`);
-        console.log(`   • Search index created`);
-        console.log(`   • Sitemap data generated`);
-        console.log(`   • Cache warmed`);
+        console.log(`   • Configuration stored in KV`);
 
         // Show stored data summary (for development)
         if (process.env.NODE_ENV === 'development') {

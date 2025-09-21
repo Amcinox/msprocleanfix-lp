@@ -15,14 +15,13 @@ export default function ArticlesPage() {
     const search = searchParams.get('search')
 
     const { data, isLoading, error } = useArticles({
-        pagination: { page, limit: 12 },
+        page,
+        limit: 12,
         sortBy: 'publishedAt',
         sortOrder: 'desc',
-        filters: {
-            categorySlug: category || undefined,
-            authorSlug: author || undefined,
-            search: search || undefined,
-        }
+        categorySlug: category || undefined,
+        authorSlug: author || undefined,
+        search: search || undefined,
     })
 
     if (isLoading) return <div>Loading articles...</div>

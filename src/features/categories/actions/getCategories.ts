@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetCategories, CategoryWithCount } from '../schemas'
+import { GetCategoriesClient, CategoryWithCount } from '../schemas'
 
-export async function getCategories(params: GetCategories): Promise<{
+export async function getCategories(params: GetCategoriesClient): Promise<{
     categories: CategoryWithCount[]
     pagination: {
         page: number
@@ -69,6 +69,8 @@ export async function getCategories(params: GetCategories): Promise<{
             ...row,
             articlesCount: parseInt(row.articlesCount) || 0,
         }))
+
+        console.log('Fetched categories:', categories)
 
         return {
             categories,

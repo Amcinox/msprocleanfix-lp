@@ -7,21 +7,15 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 
-const WEBSITE_ID = process.env.NEXT_PUBLIC_WEBSITE_ID || 'cmejzl4el0003pimiur6mp9hh'
-
 export default function AuthorsPage() {
     const searchParams = useSearchParams()
     const page = parseInt(searchParams.get('page') || '1')
     const search = searchParams.get('search')
 
     const { data, isLoading, error } = useAuthors({
-        websiteId: WEBSITE_ID,
-        pagination: { page, limit: 12 },
-        sortBy: 'name',
-        sortOrder: 'asc',
-        filters: {
-            search: search || undefined,
-        }
+        page,
+        limit: 12,
+        search: search || undefined,
     })
 
     if (isLoading) return <div>Loading authors...</div>
