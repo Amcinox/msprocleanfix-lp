@@ -1,0 +1,230 @@
+export const authors = [
+    {
+        id: "auth_001",
+        name: "Alex Chen",
+        slug: "alex-chen",
+        email: "alex.chen@nextblog.com",
+        bio: "Full-stack developer with 8+ years of experience in modern web technologies. Passionate about React, TypeScript, and building scalable applications.",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face",
+        social: JSON.stringify({
+            twitter: "https://twitter.com/alexchen_dev",
+            github: "https://github.com/alexchen",
+            linkedin: "https://linkedin.com/in/alexchen-dev",
+            website: "https://alexchen.dev"
+        }),
+        seoId: "seo_auth_001",
+        isActive: true,
+        createdAt: new Date('2024-01-10T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-10T10:00:00Z').toISOString(),
+    },
+    {
+        id: "auth_002",
+        name: "Sarah Johnson",
+        slug: "sarah-johnson",
+        email: "sarah.johnson@nextblog.com",
+        bio: "Frontend specialist and UI/UX designer with a keen eye for detail. Loves creating beautiful, accessible, and performant user interfaces.",
+        avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b5e5?w=400&h=400&fit=crop&crop=face",
+        social: JSON.stringify({
+            twitter: "https://twitter.com/sarah_codes",
+            github: "https://github.com/sarahjohnson",
+            linkedin: "https://linkedin.com/in/sarahjohnson-frontend",
+            dribbble: "https://dribbble.com/sarahjohnson"
+        }),
+        seoId: "seo_auth_002",
+        isActive: true,
+        createdAt: new Date('2024-01-11T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-11T10:00:00Z').toISOString(),
+    },
+    {
+        id: "auth_003",
+        name: "Michael Rodriguez",
+        slug: "michael-rodriguez",
+        email: "michael.rodriguez@nextblog.com",
+        bio: "DevOps engineer and cloud architect specializing in AWS, Docker, and Kubernetes. Advocates for automation and infrastructure as code.",
+        avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face",
+        social: JSON.stringify({
+            twitter: "https://twitter.com/mike_devops",
+            github: "https://github.com/michaelrodriguez",
+            linkedin: "https://linkedin.com/in/michael-rodriguez-devops",
+            medium: "https://medium.com/@michaelrodriguez"
+        }),
+        seoId: "seo_auth_003",
+        isActive: true,
+        createdAt: new Date('2024-01-12T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-12T10:00:00Z').toISOString(),
+    },
+    {
+        id: "auth_004",
+        name: "Emily Davis",
+        slug: "emily-davis",
+        email: "emily.davis@nextblog.com",
+        bio: "Backend developer with expertise in Node.js, databases, and API design. Focused on building robust and scalable server-side applications.",
+        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face",
+        social: JSON.stringify({
+            twitter: "https://twitter.com/emily_backend",
+            github: "https://github.com/emilydavis",
+            linkedin: "https://linkedin.com/in/emily-davis-backend",
+            stackoverflow: "https://stackoverflow.com/users/emilydavis"
+        }),
+        seoId: "seo_auth_004",
+        isActive: true,
+        createdAt: new Date('2024-01-13T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-13T10:00:00Z').toISOString(),
+    },
+    {
+        id: "auth_005",
+        name: "David Kim",
+        slug: "david-kim",
+        email: "david.kim@nextblog.com",
+        bio: "Mobile and web developer with a passion for performance optimization and modern JavaScript frameworks. Always exploring new technologies.",
+        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=face",
+        social: JSON.stringify({
+            twitter: "https://twitter.com/david_codes",
+            github: "https://github.com/davidkim",
+            linkedin: "https://linkedin.com/in/david-kim-dev",
+            youtube: "https://youtube.com/@davidkimcodes"
+        }),
+        seoId: "seo_auth_005",
+        isActive: true,
+        createdAt: new Date('2024-01-14T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-14T10:00:00Z').toISOString(),
+    },
+];
+
+export const authorSeoData = [
+    {
+        id: "seo_auth_001",
+        metaTitle: "Alex Chen - Full Stack Developer | NextBlog",
+        metaDescription: "Read articles by Alex Chen, a full-stack developer with 8+ years of experience in React, TypeScript, and modern web technologies.",
+        ogImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=630&fit=crop&crop=face",
+        ogTitle: "Alex Chen - Full Stack Developer",
+        ogDescription: "Expert insights on React, TypeScript, and scalable web applications",
+        twitterCard: "summary_large_image",
+        canonicalUrl: "/authors/alex-chen",
+        keywords: "alex chen, full stack developer, react, typescript, web development",
+        noIndex: false,
+        noFollow: false,
+        schema: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "name": "Alex Chen",
+            "description": "Full-stack developer with 8+ years of experience in modern web technologies.",
+            "url": "/authors/alex-chen",
+            "sameAs": [
+                "https://twitter.com/alexchen_dev",
+                "https://github.com/alexchen",
+                "https://linkedin.com/in/alexchen-dev"
+            ]
+        }),
+        createdAt: new Date('2024-01-10T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-10T10:00:00Z').toISOString(),
+    },
+    {
+        id: "seo_auth_002",
+        metaTitle: "Sarah Johnson - Frontend Developer & UI/UX Designer | NextBlog",
+        metaDescription: "Discover articles by Sarah Johnson, a frontend specialist and UI/UX designer focused on creating beautiful, accessible user interfaces.",
+        ogImage: "https://images.unsplash.com/photo-1494790108755-2616b612b5e5?w=1200&h=630&fit=crop&crop=face",
+        ogTitle: "Sarah Johnson - Frontend Developer & UI/UX Designer",
+        ogDescription: "Beautiful, accessible, and performant user interface insights",
+        twitterCard: "summary_large_image",
+        canonicalUrl: "/authors/sarah-johnson",
+        keywords: "sarah johnson, frontend developer, ui ux designer, accessibility, user interface",
+        noIndex: false,
+        noFollow: false,
+        schema: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "name": "Sarah Johnson",
+            "description": "Frontend specialist and UI/UX designer with a keen eye for detail.",
+            "url": "/authors/sarah-johnson",
+            "sameAs": [
+                "https://twitter.com/sarah_codes",
+                "https://github.com/sarahjohnson",
+                "https://linkedin.com/in/sarahjohnson-frontend"
+            ]
+        }),
+        createdAt: new Date('2024-01-11T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-11T10:00:00Z').toISOString(),
+    },
+    {
+        id: "seo_auth_003",
+        metaTitle: "Michael Rodriguez - DevOps Engineer & Cloud Architect | NextBlog",
+        metaDescription: "Learn from Michael Rodriguez, a DevOps engineer and cloud architect specializing in AWS, Docker, Kubernetes, and automation.",
+        ogImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=1200&h=630&fit=crop&crop=face",
+        ogTitle: "Michael Rodriguez - DevOps Engineer & Cloud Architect",
+        ogDescription: "AWS, Docker, Kubernetes, and infrastructure automation insights",
+        twitterCard: "summary_large_image",
+        canonicalUrl: "/authors/michael-rodriguez",
+        keywords: "michael rodriguez, devops engineer, cloud architect, aws, docker, kubernetes",
+        noIndex: false,
+        noFollow: false,
+        schema: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "name": "Michael Rodriguez",
+            "description": "DevOps engineer and cloud architect specializing in AWS, Docker, and Kubernetes.",
+            "url": "/authors/michael-rodriguez",
+            "sameAs": [
+                "https://twitter.com/mike_devops",
+                "https://github.com/michaelrodriguez",
+                "https://linkedin.com/in/michael-rodriguez-devops"
+            ]
+        }),
+        createdAt: new Date('2024-01-12T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-12T10:00:00Z').toISOString(),
+    },
+    {
+        id: "seo_auth_004",
+        metaTitle: "Emily Davis - Backend Developer | NextBlog",
+        metaDescription: "Read insights from Emily Davis, a backend developer with expertise in Node.js, databases, and scalable API design.",
+        ogImage: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=1200&h=630&fit=crop&crop=face",
+        ogTitle: "Emily Davis - Backend Developer",
+        ogDescription: "Node.js, databases, and scalable API design expertise",
+        twitterCard: "summary_large_image",
+        canonicalUrl: "/authors/emily-davis",
+        keywords: "emily davis, backend developer, nodejs, databases, api design",
+        noIndex: false,
+        noFollow: false,
+        schema: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "name": "Emily Davis",
+            "description": "Backend developer with expertise in Node.js, databases, and API design.",
+            "url": "/authors/emily-davis",
+            "sameAs": [
+                "https://twitter.com/emily_backend",
+                "https://github.com/emilydavis",
+                "https://linkedin.com/in/emily-davis-backend"
+            ]
+        }),
+        createdAt: new Date('2024-01-13T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-13T10:00:00Z').toISOString(),
+    },
+    {
+        id: "seo_auth_005",
+        metaTitle: "David Kim - Mobile & Web Developer | NextBlog",
+        metaDescription: "Explore articles by David Kim, a mobile and web developer passionate about performance optimization and modern JavaScript frameworks.",
+        ogImage: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1200&h=630&fit=crop&crop=face",
+        ogTitle: "David Kim - Mobile & Web Developer",
+        ogDescription: "Performance optimization and modern JavaScript framework insights",
+        twitterCard: "summary_large_image",
+        canonicalUrl: "/authors/david-kim",
+        keywords: "david kim, mobile developer, web developer, performance optimization, javascript",
+        noIndex: false,
+        noFollow: false,
+        schema: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "name": "David Kim",
+            "description": "Mobile and web developer with a passion for performance optimization and modern JavaScript frameworks.",
+            "url": "/authors/david-kim",
+            "sameAs": [
+                "https://twitter.com/david_codes",
+                "https://github.com/davidkim",
+                "https://linkedin.com/in/david-kim-dev"
+            ]
+        }),
+        createdAt: new Date('2024-01-14T10:00:00Z').toISOString(),
+        updatedAt: new Date('2024-01-14T10:00:00Z').toISOString(),
+    },
+];

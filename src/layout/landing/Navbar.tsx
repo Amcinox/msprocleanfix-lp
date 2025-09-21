@@ -6,10 +6,12 @@ import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ModeToggle } from "@/layout/ThemeToggle/theme-toggle"
+import { useWebsiteConfig } from "@/features/website/hooks"
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false)
     const [isScrolled, setIsScrolled] = useState(false)
+    const { data: websiteConfig } = useWebsiteConfig()
 
     useEffect(() => {
         const handleScroll = () => {
@@ -23,6 +25,10 @@ export default function Navbar() {
         window.addEventListener("scroll", handleScroll)
         return () => window.removeEventListener("scroll", handleScroll)
     }, [])
+
+    // Use config navigation or empty array as fallback
+    const headerNavigation = websiteConfig?.navigation?.headerNavigation?.sort((a, b) => a.order - b.order) || []
+    const logoTitle = websiteConfig?.general?.logo?.title || "Next"
 
     return (
         <header
@@ -38,18 +44,19 @@ export default function Navbar() {
                         href="/"
                         className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70"
                     >
-                        Next
+                        {logoTitle}
                     </Link>
 
                     {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center justify-center space-x-1">
-                        {["Features", "Pricing", "About", "Blog"].map((item) => (
+                        {headerNavigation.map((item) => (
                             <Link
-                                key={item}
-                                href={`#${item.toLowerCase()}`}
+                                key={item.label}
+                                href={item.url}
+                                target={item.target}
                                 className="relative px-4 py-2 text-sm font-medium text-foreground/80 transition-colors duration-300 hover:text-foreground group"
                             >
-                                {item}
+                                {item.label}
                                 <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-primary to-primary/70 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></span>
                             </Link>
                         ))}
@@ -95,14 +102,15 @@ export default function Navbar() {
             {isOpen && (
                 <div className="md:hidden bg-background/95 backdrop-blur-lg border-t border-border animate-in slide-in-from-top duration-300">
                     <div className="container mx-auto px-4 py-6 flex flex-col space-y-6">
-                        {["Features", "Pricing", "About", "Blog"].map((item) => (
+                        {headerNavigation.map((item) => (
                             <Link
-                                key={item}
-                                href={`#${item.toLowerCase()}`}
+                                key={item.label}
+                                href={item.url}
+                                target={item.target}
                                 className="text-foreground/80 hover:text-foreground py-2 transition-colors duration-300 border-b border-border pb-2"
                                 onClick={() => setIsOpen(false)}
                             >
-                                {item}
+                                {item.label}
                             </Link>
                         ))}
                         <div className="flex flex-col space-y-3 pt-4">

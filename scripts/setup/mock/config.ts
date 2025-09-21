@@ -1,0 +1,137 @@
+export const websiteConfig = {
+    seo: {
+        title: "Next.js Blog Template",
+        description: "A modern, fast, and SEO-optimized blog template built with Next.js, TypeScript, and Tailwind CSS.",
+        keywords: ["Next.js", "Blog", "TypeScript", "React", "Tailwind CSS", "SEO", "Modern", "Fast"],
+        ogType: "website",
+        ogImage: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&h=630&fit=crop",
+        twitterCard: "summary_large_image",
+    },
+    general: {
+        name: "Next Blog",
+        title: "Next.js Blog Template",
+        description: "A modern blog template showcasing the power of Next.js with beautiful design and optimal performance.",
+        favicon: "/favicon.ico",
+        logo: {
+            title: "NextBlog",
+            subtitle: "Modern blogging platform",
+            imageUrl: "/logo.png",
+        },
+    },
+    theme: {
+        primary: "#3b82f6",
+        secondary: "#6366f1",
+        accent: "#f59e0b",
+        background: "#ffffff",
+        surface: "#f8fafc",
+        text: {
+            primary: "#1f2937",
+            secondary: "#6b7280",
+            muted: "#9ca3af",
+        },
+        border: "#e5e7eb",
+        success: "#10b981",
+        warning: "#f59e0b",
+        error: "#ef4444",
+    },
+    navigation: {
+        headerNavigation: [
+            {
+                label: "Home",
+                url: "/",
+                type: "internal" as const,
+                target: "_self",
+                order: 1,
+            },
+            {
+                label: "Articles",
+                url: "/articles",
+                type: "internal" as const,
+                target: "_self",
+                order: 2,
+            },
+            {
+                label: "Categories",
+                url: "/categories",
+                type: "internal" as const,
+                target: "_self",
+                order: 3,
+            },
+            {
+                label: "Authors",
+                url: "/authors",
+                type: "internal" as const,
+                target: "_self",
+                order: 4,
+            },
+            {
+                label: "About",
+                url: "/about",
+                type: "internal" as const,
+                target: "_self",
+                order: 5,
+            },
+            {
+                label: "Contact",
+                url: "/contact",
+                type: "internal" as const,
+                target: "_self",
+                order: 6,
+            },
+        ],
+        footerNavigation: [
+            {
+                label: "Privacy Policy",
+                url: "/privacy",
+                type: "internal" as const,
+                target: "_self",
+                order: 1,
+            },
+            {
+                label: "Terms of Service",
+                url: "/terms",
+                type: "internal" as const,
+                target: "_self",
+                order: 2,
+            },
+            {
+                label: "Cookie Policy",
+                url: "/cookies",
+                type: "internal" as const,
+                target: "_self",
+                order: 3,
+            },
+            {
+                label: "Support",
+                url: "/support",
+                type: "internal" as const,
+                target: "_self",
+                order: 4,
+            },
+        ],
+    },
+    social: {
+        platforms: [
+            {
+                platform: "Twitter",
+                url: "https://twitter.com/nextblog",
+                icon: "twitter",
+            },
+            {
+                platform: "GitHub",
+                url: "https://github.com/nextblog",
+                icon: "github",
+            },
+            {
+                platform: "LinkedIn",
+                url: "https://linkedin.com/company/nextblog",
+                icon: "linkedin",
+            },
+            {
+                platform: "YouTube",
+                url: "https://youtube.com/@nextblog",
+                icon: "youtube",
+            },
+        ],
+    },
+};

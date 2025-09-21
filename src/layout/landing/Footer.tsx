@@ -3,22 +3,37 @@ import Link from "next/link"
 import Image from "next/image"
 import { Facebook, Twitter, Instagram, Linkedin, Github } from "lucide-react"
 import { motion } from "framer-motion"
+import { useWebsiteConfig } from "@/features/website/hooks"
 
 export default function Footer() {
     const currentYear = new Date().getFullYear()
+    const { data: websiteConfig } = useWebsiteConfig()
 
-    const socialLinks = [
-        { icon: <Facebook className="h-5 w-5" />, label: "Facebook" },
-        { icon: <Twitter className="h-5 w-5" />, label: "Twitter" },
-        { icon: <Instagram className="h-5 w-5" />, label: "Instagram" },
-        { icon: <Linkedin className="h-5 w-5" />, label: "LinkedIn" },
-        { icon: <Github className="h-5 w-5" />, label: "GitHub" },
-    ]
+    // Social links from config or empty array
+    const socialPlatforms = websiteConfig?.social?.platforms || []
+    const socialLinks = socialPlatforms.map(social => ({
+        platform: social.platform,
+        url: social.url,
+        icon: getIconForPlatform(social.platform)
+    }))
 
-    const footerLinks = {
-        product: ["Features", "Pricing", "Integrations", "Changelog", "Documentation"],
-        company: ["About", "Blog", "Careers", "Contact", "Media Kit"],
-        legal: ["Privacy Policy", "Terms of Service", "Cookie Policy", "GDPR", "Accessibility"],
+    // Footer navigation from config or empty array
+    const footerNavigation = websiteConfig?.navigation?.footerNavigation?.sort((a, b) => a.order - b.order) || []
+
+    // Company info from config
+    const companyName = websiteConfig?.general?.name || "Next"
+    const logoTitle = websiteConfig?.general?.logo?.title || "Next"
+    const description = websiteConfig?.general?.description || "Building the tools developers love. Our platform helps you build, deploy, and scale your applications with ease."
+
+    function getIconForPlatform(platform: string) {
+        switch (platform.toLowerCase()) {
+            case 'facebook': return <Facebook className="h-5 w-5" />
+            case 'twitter': return <Twitter className="h-5 w-5" />
+            case 'instagram': return <Instagram className="h-5 w-5" />
+            case 'linkedin': return <Linkedin className="h-5 w-5" />
+            case 'github': return <Github className="h-5 w-5" />
+            default: return <div className="h-5 w-5 bg-foreground/20 rounded" />
+        }
     }
 
     return (
@@ -42,12 +57,12 @@ export default function Footer() {
                                     whileHover={{ rotate: 360 }}
                                     transition={{ duration: 0.5 }}
                                 >
-                                    N
+                                    {logoTitle.charAt(0).toUpperCase()}
                                 </motion.span>
                                 <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             </div>
                             <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-                                Next
+                                {logoTitle}
                             </span>
                         </Link>
                     </motion.div>
@@ -60,8 +75,8 @@ export default function Footer() {
                                 transition={{ type: "spring", stiffness: 300 }}
                             >
                                 <Link
-                                    href="#"
-                                    aria-label={social.label}
+                                    href={social.url}
+                                    aria-label={social.platform}
                                     className="h-10 w-10 flex items-center justify-center rounded-full bg-foreground/5 text-foreground/60 hover:bg-foreground/10 hover:text-foreground transition-all duration-300 hover:shadow-[0_0_15px_rgba(var(--primary),0.4)] relative overflow-hidden group"
                                 >
                                     <motion.div
@@ -92,8 +107,7 @@ export default function Footer() {
                     >
                         <h3 className="font-semibold text-foreground mb-4 text-lg">About</h3>
                         <p className="text-foreground/60 mb-6 max-w-md">
-                            Building the tools developers love. Our platform helps you build, deploy, and scale your applications with
-                            ease.
+                            {description}
                         </p>
                         <div className="flex items-center space-x-2">
                             <motion.div
@@ -107,37 +121,35 @@ export default function Footer() {
                         </div>
                     </motion.div>
 
-                    {Object.entries(footerLinks).map(([category, links], colIndex) => (
-                        <motion.div
-                            key={category}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: colIndex * 0.1 }}
-                            viewport={{ once: true }}
-                        >
-                            <h3 className="font-semibold text-foreground mb-4 text-lg capitalize">{category}</h3>
-                            <ul className="space-y-3">
-                                {links.map((item, index) => (
-                                    <motion.li
-                                        key={index}
-                                        whileHover={{ x: 5 }}
-                                        transition={{ type: "spring", stiffness: 300 }}
-                                    >
-                                        <Link
-                                            href="#"
-                                            className="text-foreground/60 hover:text-foreground transition-colors duration-300 hover:underline decoration-primary underline-offset-4 relative group"
+                    {footerNavigation.length > 0 && (
+                        // Use config navigation
+                        <div className="col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div>
+                                <h3 className="font-semibold text-foreground mb-4 text-lg">Navigation</h3>
+                                <ul className="space-y-3">
+                                    {footerNavigation.map((item, index) => (
+                                        <motion.li
+                                            key={index}
+                                            whileHover={{ x: 5 }}
+                                            transition={{ type: "spring", stiffness: 300 }}
                                         >
-                                            {item}
-                                            <motion.span
-                                                className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"
-                                                initial={false}
-                                            />
-                                        </Link>
-                                    </motion.li>
-                                ))}
-                            </ul>
-                        </motion.div>
-                    ))}
+                                            <Link
+                                                href={item.url}
+                                                target={item.target}
+                                                className="text-foreground/60 hover:text-foreground transition-colors duration-300 hover:underline decoration-primary underline-offset-4 relative group"
+                                            >
+                                                {item.label}
+                                                <motion.span
+                                                    className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"
+                                                    initial={false}
+                                                />
+                                            </Link>
+                                        </motion.li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Bottom section with copyright */}
@@ -148,7 +160,7 @@ export default function Footer() {
                     transition={{ duration: 0.5, delay: 0.3 }}
                     viewport={{ once: true }}
                 >
-                    <p className="text-foreground/40 text-sm mb-4 md:mb-0">© {currentYear} Next. All rights reserved.</p>
+                    <p className="text-foreground/40 text-sm mb-4 md:mb-0">© {currentYear} {companyName}. All rights reserved.</p>
 
                     <motion.div
                         className="flex items-center space-x-2"

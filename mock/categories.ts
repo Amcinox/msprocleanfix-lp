@@ -1,0 +1,80 @@
+export const mockCategories = [
+    {
+        id: "cat_001",
+        name: "Web Development",
+        slug: "web-development",
+        description: "Articles about modern web development, frameworks, tools, and best practices.",
+        color: "#3b82f6",
+        image: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=400&h=200&fit=crop&crop=center",
+        categoryType: "default",
+        customData: null,
+        websiteId: "website_001",
+        createdAt: "2024-01-01T10:00:00Z",
+        updatedAt: "2024-01-01T10:00:00Z"
+    },
+    {
+        id: "cat_002",
+        name: "JavaScript",
+        slug: "javascript",
+        description: "Deep dives into JavaScript, ES6+ features, and modern JavaScript development patterns.",
+        color: "#f59e0b",
+        image: "https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=200&fit=crop&crop=center",
+        categoryType: "default",
+        customData: null,
+        websiteId: "website_001",
+        createdAt: "2024-01-01T10:05:00Z",
+        updatedAt: "2024-01-01T10:05:00Z"
+    },
+    {
+        id: "cat_003",
+        name: "React",
+        slug: "react",
+        description: "React tutorials, hooks, patterns, and advanced concepts for building user interfaces.",
+        color: "#06b6d4",
+        image: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&h=200&fit=crop&crop=center",
+        categoryType: "default",
+        customData: null,
+        websiteId: "website_001",
+        createdAt: "2024-01-01T10:10:00Z",
+        updatedAt: "2024-01-01T10:10:00Z"
+    },
+    {
+        id: "cat_004",
+        name: "TypeScript",
+        slug: "typescript",
+        description: "TypeScript guides, type safety, and advanced typing techniques for scalable applications.",
+        color: "#8b5cf6",
+        image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=200&fit=crop&crop=center",
+        categoryType: "default",
+        customData: null,
+        websiteId: "website_001",
+        createdAt: "2024-01-01T10:15:00Z",
+        updatedAt: "2024-01-01T10:15:00Z"
+    },
+    {
+        id: "cat_005",
+        name: "DevOps",
+        slug: "devops",
+        description: "DevOps practices, CI/CD, deployment strategies, and infrastructure management.",
+        color: "#10b981",
+        image: "https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?w=400&h=200&fit=crop&crop=center",
+        categoryType: "default",
+        customData: null,
+        websiteId: "website_001",
+        createdAt: "2024-01-01T10:20:00Z",
+        updatedAt: "2024-01-01T10:20:00Z"
+    },
+    {
+        id: "cat_006",
+        name: "UI/UX Design",
+        slug: "ui-ux-design",
+        description: "User interface and user experience design principles, trends, and best practices.",
+        color: "#ec4899",
+        image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=200&fit=crop&crop=center",
+        categoryType: "default",
+        customData: null,
+        websiteId: "website_001",
+        createdAt: "2024-01-01T10:25:00Z",
+        updatedAt: "2024-01-01T10:25:00Z"
+    }
+]
