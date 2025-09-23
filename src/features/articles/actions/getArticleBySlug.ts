@@ -1,10 +1,13 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
+import { z } from 'zod'
 import { ArticleWithRelations } from '../schemas'
 import { calculateReadingTime } from './utils'
 
-export async function getArticleBySlug(slug: string): Promise<ArticleWithRelations | null> {
+const getArticleBySlugSchema = z.string().min(1, 'Slug is required')
+
+export async function getArticleBySlug(rawSlug: unknown): Promise<ArticleWithRelations | null> {
     try {
         const { env } = getRequestContext()
         const db = env.DB
@@ -13,6 +16,9 @@ export async function getArticleBySlug(slug: string): Promise<ArticleWithRelatio
         if (!websiteId) {
             throw new Error('WEBSITE_ID environment variable is required')
         }
+
+        // Validate slug parameter
+        const slug = getArticleBySlugSchema.parse(rawSlug)
 
         const query = `
       SELECT 

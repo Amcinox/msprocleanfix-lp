@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetAuthorsClient, AuthorWithCount } from '../schemas'
+import { getAuthorsClientSchema, AuthorWithCount } from '../schemas'
 
-export async function getAuthors(params: GetAuthorsClient): Promise<{
+export async function getAuthors(rawParams: unknown): Promise<{
     authors: AuthorWithCount[]
     pagination: {
         page: number
@@ -21,6 +21,8 @@ export async function getAuthors(params: GetAuthorsClient): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
+        // Validate and provide defaults using Zod schema
+        const params = getAuthorsClientSchema.parse(rawParams)
         const { page = 1, limit = 12, search } = params
         const offset = (page - 1) * limit
 

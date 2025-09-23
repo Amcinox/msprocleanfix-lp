@@ -5,19 +5,18 @@ import {
     getCategories,
     getCategoryBySlug
 } from '../actions'
-import type {
-    GetCategoriesClient
-} from '../schemas'
 
 // Query Keys
 export const categoryKeys = {
     all: ['categories'] as const,
     lists: () => [...categoryKeys.all, 'list'] as const,
-    list: (filters: GetCategoriesClient) => [...categoryKeys.lists(), filters] as const,
+    list: (filters: unknown) => [...categoryKeys.lists(), filters] as const,
     details: () => [...categoryKeys.all, 'detail'] as const,
     detail: (slug: string) => [...categoryKeys.details(), slug] as const,
-}// Hooks
-export function useCategories(params: GetCategoriesClient) {
+}
+
+// Hooks
+export function useCategories(params: unknown) {
     return useQuery({
         queryKey: categoryKeys.list(params),
         queryFn: () => getCategories(params),
@@ -25,9 +24,9 @@ export function useCategories(params: GetCategoriesClient) {
     })
 }
 
-export function useCategoryBySlug(slug: string) {
+export function useCategoryBySlug(slug: unknown) {
     return useQuery({
-        queryKey: categoryKeys.detail(slug),
+        queryKey: categoryKeys.detail(slug as string),
         queryFn: () => getCategoryBySlug(slug),
         enabled: !!slug,
         staleTime: 1000 * 60 * 5, // 5 minutes

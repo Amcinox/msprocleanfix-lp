@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetArticlesClient, ArticleListItem } from '../schemas'
+import { getArticlesClientSchema, ArticleListItem } from '../schemas'
 
-export async function getArticles(params: GetArticlesClient): Promise<{
+export async function getArticles(rawParams: unknown): Promise<{
     articles: ArticleListItem[]
     pagination: {
         page: number
@@ -21,6 +21,8 @@ export async function getArticles(params: GetArticlesClient): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
+        // Validate and provide defaults using Zod schema
+        const params = getArticlesClientSchema.parse(rawParams)
         const {
             page = 1,
             limit = 12,

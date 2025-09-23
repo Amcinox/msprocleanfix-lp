@@ -1,4 +1,4 @@
-import Providers from '@/layout/dashboard/providers';
+import Providers from '@/providers/providers';
 import { Toaster } from '@/components/ui/sonner';
 import type { Metadata, Viewport } from 'next';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -7,10 +7,9 @@ import { cookies } from 'next/headers';
 import { cn } from '@/lib/utils';
 import { fontVariables } from '@/lib/font';
 import { getWebsiteConfig } from '@/features/website/actions';
-import Navbar from '@/layout/landing/Navbar';
-import Footer from '@/layout/landing/Footer';
 import './globals.css';
 import './theme.css';
+import LandingLayout from '@/layout/landing/LandingLayout';
 
 export const runtime = 'edge'
 
@@ -73,12 +72,14 @@ export default async function RootLayout({
         <NextTopLoader showSpinner={false} />
         <NuqsAdapter>
           <Providers activeThemeValue={activeThemeValue as string} websiteConfig={websiteConfig}>
-            <Navbar />
+
             <main className="min-h-screen bg-background text-foreground overflow-hidden">
-              <Toaster />
-              {children}
+              <LandingLayout>
+                <Toaster />
+                {children}
+              </LandingLayout>
             </main>
-            <Footer />
+
           </Providers>
         </NuqsAdapter>
       </body>

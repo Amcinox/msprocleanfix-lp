@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import ThemeProvider from '../ThemeToggle/theme-provider';
+import ThemeProvider from '../layout/ThemeToggle/theme-provider';
 import { ActiveThemeProvider } from '@/components/active-theme';
 import { QueryProvider } from '@/providers/query-provider';
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';

@@ -1,168 +1,75 @@
-'use client'
-
-import { useCategoryBySlug } from '@/features/categories/hooks'
-import { useArticles } from '@/features/articles/hooks'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import Link from 'next/link'
-import Image from 'next/image'
-import { useSearchParams } from 'next/navigation'
-import { notFound } from 'next/navigation'
-import { use } from 'react'
+import { Suspense } from 'react'
+import { getCategoryBySlug } from '@/features/categories/actions'
+import { getArticles } from '@/features/articles/actions'
+import { categoryKeys } from '@/features/categories/hooks'
+import { articleKeys } from '@/features/articles/hooks'
+import PageContainer from '@/components/layout/page-container'
+import { HydrationProvider } from '@/components/hydration-provider'
+import { CategoryDetails } from '@/features/categories/components'
 
 interface CategoryPageProps {
     params: Promise<{
         slug: string
     }>
+    searchParams: Promise<{
+        page?: string
+        search?: string
+    }>
 }
 
-export default function CategoryPage({ params }: CategoryPageProps) {
-    const { slug } = use(params)
-    const searchParams = useSearchParams()
-    const page = parseInt(searchParams.get('page') || '1')
-    const search = searchParams.get('search')
+export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
+    const { slug } = await params
+    const searchParamsData = await searchParams
+    const page = parseInt(searchParamsData.page || '1')
+    const search = searchParamsData.search
 
-    const { data: category, isLoading: categoryLoading, error: categoryError } = useCategoryBySlug(slug)
+    // Fetch data on server
+    let initialCategoryData = null
+    let initialArticlesData = null
 
-    const { data: articlesData, isLoading: articlesLoading, error: articlesError } = useArticles({
+    try {
+        // Fetch category data
+        initialCategoryData = await getCategoryBySlug(slug)
+
+        // Fetch articles data
+        if (initialCategoryData) {
+            const articlesParams = {
+                page,
+                limit: 12,
+                sortBy: 'publishedAt' as const,
+                sortOrder: 'desc' as const,
+                categorySlug: slug,
+                search: search || undefined,
+            }
+            initialArticlesData = await getArticles(articlesParams)
+        }
+    } catch (error) {
+        // Server-side error - will fall back to client-side fetching
+    }
+
+    const categoryQueryKey = [...categoryKeys.detail(slug)]
+    const articlesQueryKey = [...articleKeys.list({
         page,
         limit: 12,
         sortBy: 'publishedAt',
         sortOrder: 'desc',
         categorySlug: slug,
         search: search || undefined,
-    })
-
-    if (categoryLoading) return <div>Loading category...</div>
-    if (categoryError) return <div>Error loading category</div>
-    if (!category) return notFound()
+    })]
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            {/* Breadcrumb */}
-            <nav className="mb-8 text-sm text-muted-foreground">
-                <Link href="/categories" className="hover:underline">Categories</Link>
-                <span className="mx-2">/</span>
-                <span>{category.name}</span>
-            </nav>
-
-            {/* Category Header */}
-            <div className="mb-8">
-                <div className="flex items-center gap-4 mb-4">
-                    <h1 className="text-4xl font-bold">{category.name}</h1>
-                    <Badge
-                        variant="secondary"
-                        style={{ backgroundColor: category.color || undefined }}
-                    >
-                        {category.articlesCount || 0} articles
-                    </Badge>
-                </div>
-
-                {category.description && (
-                    <p className="text-lg text-muted-foreground max-w-3xl">
-                        {category.description}
-                    </p>
-                )}
-            </div>
-
-            {/* Category Image */}
-            {category.image && (
-                <div className="relative h-64 w-full mb-8 rounded-lg overflow-hidden">
-                    <Image
-                        src={category.image}
-                        alt={category.name}
-                        fill
-                        className="object-cover"
-                    />
-                </div>
-            )}
-
-            {/* Articles */}
-            <div className="mb-8">
-                <h2 className="text-2xl font-bold mb-6">Articles in {category.name}</h2>
-
-                {articlesLoading && <div>Loading articles...</div>}
-                {articlesError && <div>Error loading articles</div>}
-
-                {articlesData && (
-                    <>
-                        {articlesData.articles.length === 0 ? (
-                            <p className="text-muted-foreground">No articles found in this category.</p>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {articlesData.articles.map((article) => (
-                                    <Card key={article.id} className="overflow-hidden">
-                                        {article.coverImage && (
-                                            <div className="relative h-48 w-full">
-                                                <Image
-                                                    src={article.coverImage}
-                                                    alt={article.title}
-                                                    fill
-                                                    className="object-cover"
-                                                />
-                                            </div>
-                                        )}
-                                        <CardHeader>
-                                            <CardTitle className="line-clamp-2">
-                                                <Link href={`/articles/${article.slug}`} className="hover:underline">
-                                                    {article.title}
-                                                </Link>
-                                            </CardTitle>
-                                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                                {article.author && (
-                                                    <Link href={`/authors/${article.author.slug}`} className="hover:underline">
-                                                        {article.author.name}
-                                                    </Link>
-                                                )}
-                                                {article.publishedAt && (
-                                                    <span>
-                                                        • {new Date(article.publishedAt).toLocaleDateString()}
-                                                    </span>
-                                                )}
-                                                {article.readingTime && (
-                                                    <span>• {article.readingTime} min read</span>
-                                                )}
-                                            </div>
-                                        </CardHeader>
-                                        <CardContent>
-                                            {article.excerpt && (
-                                                <p className="text-muted-foreground line-clamp-3 mb-4">
-                                                    {article.excerpt}
-                                                </p>
-                                            )}
-                                            <div className="flex items-center gap-2">
-                                                {article.parsedTags.slice(0, 2).map((tag) => (
-                                                    <Badge key={tag} variant="outline">
-                                                        {tag}
-                                                    </Badge>
-                                                ))}
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Pagination */}
-                        {articlesData.pagination.totalPages > 1 && (
-                            <div className="flex justify-center mt-8 gap-2">
-                                {Array.from({ length: articlesData.pagination.totalPages }, (_, i) => i + 1).map((pageNum) => (
-                                    <Link
-                                        key={pageNum}
-                                        href={`/categories/${slug}?page=${pageNum}${search ? `&search=${search}` : ''}`}
-                                        className={`px-3 py-1 rounded border ${pageNum === page
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'hover:bg-muted'
-                                            }`}
-                                    >
-                                        {pageNum}
-                                    </Link>
-                                ))}
-                            </div>
-                        )}
-                    </>
-                )}
-            </div>
-        </div>
+        <PageContainer>
+            <HydrationProvider queryKey={categoryQueryKey} data={initialCategoryData}>
+                <HydrationProvider queryKey={articlesQueryKey} data={initialArticlesData}>
+                    <Suspense fallback={<div>Loading category...</div>}>
+                        <CategoryDetails
+                            slug={slug}
+                            initialCategoryData={initialCategoryData}
+                            initialArticlesData={initialArticlesData}
+                        />
+                    </Suspense>
+                </HydrationProvider>
+            </HydrationProvider>
+        </PageContainer>
     )
 }

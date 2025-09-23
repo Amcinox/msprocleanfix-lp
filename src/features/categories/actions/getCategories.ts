@@ -1,9 +1,9 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
-import { GetCategoriesClient, CategoryWithCount } from '../schemas'
+import { getCategoriesClientSchema, CategoryWithCount } from '../schemas'
 
-export async function getCategories(params: GetCategoriesClient): Promise<{
+export async function getCategories(rawParams: unknown): Promise<{
     categories: CategoryWithCount[]
     pagination: {
         page: number
@@ -21,6 +21,8 @@ export async function getCategories(params: GetCategoriesClient): Promise<{
             throw new Error('WEBSITE_ID environment variable is required')
         }
 
+        // Validate and provide defaults using Zod schema
+        const params = getCategoriesClientSchema.parse(rawParams)
         const { filters = {}, pagination = { page: 1, limit: 12 }, sortBy = 'name', sortOrder = 'asc' } = params
         const { page, limit } = pagination
         const offset = (page - 1) * limit
@@ -70,7 +72,6 @@ export async function getCategories(params: GetCategoriesClient): Promise<{
             articlesCount: parseInt(row.articlesCount) || 0,
         }))
 
-        console.log({ categories })
         return {
             categories,
             pagination: {

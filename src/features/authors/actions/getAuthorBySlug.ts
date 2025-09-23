@@ -1,9 +1,12 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
+import { z } from 'zod'
 import { AuthorWithCount } from '../schemas'
 
-export async function getAuthorBySlug(slug: string): Promise<AuthorWithCount | null> {
+const getAuthorBySlugSchema = z.string().min(1, 'Slug is required')
+
+export async function getAuthorBySlug(rawSlug: unknown): Promise<AuthorWithCount | null> {
     try {
         const { env } = getRequestContext()
         const db = env.DB
@@ -12,6 +15,9 @@ export async function getAuthorBySlug(slug: string): Promise<AuthorWithCount | n
         if (!websiteId) {
             throw new Error('WEBSITE_ID environment variable is required')
         }
+
+        // Validate slug parameter
+        const slug = getAuthorBySlugSchema.parse(rawSlug)
 
         const query = `
       SELECT 

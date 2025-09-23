@@ -1,9 +1,12 @@
 'use server'
 
 import { getRequestContext } from '@cloudflare/next-on-pages'
+import { z } from 'zod'
 import { PageWithSeo } from '../schemas'
 
-export async function getPageBySlug(slug: string): Promise<PageWithSeo | null> {
+const getPageBySlugSchema = z.string().min(1, 'Slug is required')
+
+export async function getPageBySlug(rawSlug: unknown): Promise<PageWithSeo | null> {
     try {
         const { env } = getRequestContext()
         const db = env.DB
@@ -12,6 +15,9 @@ export async function getPageBySlug(slug: string): Promise<PageWithSeo | null> {
         if (!websiteId) {
             throw new Error('WEBSITE_ID environment variable is required')
         }
+
+        // Validate slug parameter
+        const slug = getPageBySlugSchema.parse(rawSlug)
 
         const query = `
       SELECT 
