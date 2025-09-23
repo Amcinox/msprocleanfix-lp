@@ -7,6 +7,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import type { GetAuthorsClient } from '@/features/authors/schemas'
+import { PATHS } from '@/constants/paths'
 
 export default function AuthorsList() {
     const searchParams = useSearchParams()
@@ -25,8 +26,42 @@ export default function AuthorsList() {
     if (error) return <div>Error loading authors</div>
     if (!authorsData) return <div>No authors found</div>
 
+    // Generate JSON-LD structured data for authors list (simplified client-side version)
+    const currentOrigin = typeof window !== 'undefined' ? window.location.origin : ''
+    const authorsListStructuredData = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Authors",
+        "description": "Meet our talented team of authors and content creators",
+        "url": `${currentOrigin}/authors`,
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": authorsData.pagination.total,
+            "itemListElement": authorsData.authors.map((author: any, index: number) => ({
+                "@type": "ListItem",
+                "position": index + 1,
+                "item": {
+                    "@type": "Person",
+                    "name": author.name,
+                    "description": author.bio || `Author with ${author.articlesCount || 0} published articles`,
+                    "url": `${currentOrigin}/authors/${author.slug}`,
+                    "image": author.avatar || undefined,
+                    "jobTitle": "Author"
+                }
+            }))
+        }
+    }
+
     return (
         <>
+            {/* JSON-LD Structured Data */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(authorsListStructuredData)
+                }}
+            />
+
             <h1 className="text-3xl font-bold mb-8">Authors</h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -44,7 +79,7 @@ export default function AuthorsList() {
                                 </div>
                             )}
                             <CardTitle className="text-center">
-                                <Link href={`/authors/${author.slug}`} className="hover:underline">
+                                <Link href={PATHS.AUTHORS.DETAIL(author.slug)} className="hover:underline">
                                     {author.name}
                                 </Link>
                             </CardTitle>
@@ -59,7 +94,7 @@ export default function AuthorsList() {
                                 </p>
                             )}
                             <Link
-                                href={`/authors/${author.slug}`}
+                                href={PATHS.AUTHORS.DETAIL(author.slug)}
                                 className="text-sm text-primary hover:underline"
                             >
                                 View articles →
@@ -72,18 +107,26 @@ export default function AuthorsList() {
             {/* Pagination */}
             {authorsData.pagination.totalPages > 1 && (
                 <div className="flex justify-center mt-8 gap-2">
-                    {Array.from({ length: authorsData.pagination.totalPages }, (_, i) => i + 1).map((pageNum) => (
-                        <Link
-                            key={pageNum}
-                            href={`/authors?page=${pageNum}${search ? `&search=${search}` : ''}`}
-                            className={`px-3 py-1 rounded border ${pageNum === page
-                                ? 'bg-primary text-primary-foreground'
-                                : 'hover:bg-muted'
-                                }`}
-                        >
-                            {pageNum}
-                        </Link>
-                    ))}
+                    {Array.from({ length: authorsData.pagination.totalPages }, (_, i) => i + 1).map((pageNum) => {
+                        const searchParams = new URLSearchParams()
+                        if (pageNum > 1) searchParams.set('page', pageNum.toString())
+                        if (search) searchParams.set('search', search)
+                        const queryString = searchParams.toString()
+                        const href = queryString ? `${PATHS.AUTHORS.LIST}?${queryString}` : PATHS.AUTHORS.LIST
+
+                        return (
+                            <Link
+                                key={pageNum}
+                                href={href}
+                                className={`px-3 py-1 rounded border ${pageNum === page
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'hover:bg-muted'
+                                    }`}
+                            >
+                                {pageNum}
+                            </Link>
+                        )
+                    })}
                 </div>
             )}
         </>

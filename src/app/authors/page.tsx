@@ -5,6 +5,11 @@ import { authorKeys } from '@/features/authors/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
 import { AuthorsList, AuthorsListSkeleton } from '@/features/authors/components'
 import getQueryClient from '@/lib/get-query-client'
+import { generateAuthorsListSEO } from '@/lib/seo'
+
+export async function generateMetadata() {
+    return await generateAuthorsListSEO()
+}
 
 interface AuthorsPageProps {
     searchParams: Promise<{
@@ -17,8 +22,6 @@ export default async function AuthorsPage({ searchParams }: AuthorsPageProps) {
     const params = await searchParams
 
     const queryClient = getQueryClient()
-
-    // Pass search params directly to action for validation
     await queryClient.prefetchQuery({
         queryKey: authorKeys.list(params),
         queryFn: () => getAuthors(params),
