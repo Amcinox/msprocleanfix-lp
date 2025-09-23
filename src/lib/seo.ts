@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getWebsiteConfig } from '@/features/website/actions'
 import type { WebsiteConfig } from '@/features/website/schemas'
+import { Paths } from '@/routes/paths'
 
 export interface SEOConfig {
     title: string
@@ -111,7 +112,7 @@ export async function generateAuthorSEO(author: {
         title,
         description: fullDescription,
         type: 'profile',
-        url: `/authors/${author.slug}`,
+        url: Paths.authors.detail(author.slug),
         keywords: [
             author.name,
             'author',
@@ -133,6 +134,91 @@ export async function generateAuthorSEO(author: {
     })
 }
 
+export async function generateArticleSEO(article: {
+    title: string
+    excerpt?: string | null
+    content?: string | null
+    coverImage?: string | null
+    slug: string
+    author?: {
+        name: string
+        slug: string
+    } | null
+    category?: {
+        name: string
+        slug: string
+    } | null
+    publishedAt?: string | null
+    updatedAt?: string | null
+    readingTime?: number | null
+    tags?: string | null
+}): Promise<Metadata> {
+    const description = article.excerpt
+        ? `${article.excerpt.slice(0, 155)}${article.excerpt.length > 155 ? '...' : ''}`
+        : article.content
+            ? `${article.content.replace(/<[^>]*>/g, '').slice(0, 155)}${article.content.length > 155 ? '...' : ''}`
+            : `Read this insightful article: ${article.title}`
+
+    const keywords = [
+        article.title.toLowerCase().split(' '),
+        article.author?.name,
+        article.category?.name,
+        'article',
+        'blog post',
+        'content'
+    ].flat().filter(Boolean) as string[]
+
+    // Parse tags if available
+    let parsedTags: string[] = []
+    try {
+        if (article.tags) {
+            parsedTags = JSON.parse(article.tags)
+            keywords.push(...parsedTags)
+        }
+    } catch {
+        // Invalid JSON tags
+    }
+
+    return await generateSEO({
+        title: article.title,
+        description,
+        type: 'article',
+        url: Paths.articles.detail(article.slug),
+        keywords,
+        images: article.coverImage ? [
+            {
+                url: article.coverImage,
+                width: 1200,
+                height: 630,
+                alt: article.title,
+            }
+        ] : [],
+        author: article.author?.name,
+        publishedTime: article.publishedAt || undefined,
+        modifiedTime: article.updatedAt || undefined,
+    })
+}
+
+export async function generateArticlesListSEO(): Promise<Metadata> {
+    return await generateSEO({
+        title: 'Articles - Latest Content & Insights',
+        description: 'Discover our latest articles, tutorials, and insights. Stay up-to-date with expert content covering various topics and industry trends.',
+        type: 'website',
+        url: Paths.articles.list,
+        keywords: [
+            'articles',
+            'blog posts',
+            'content',
+            'tutorials',
+            'insights',
+            'latest articles',
+            'blog',
+            'news',
+            'updates'
+        ],
+    })
+}
+
 export async function generateCategorySEO(category: {
     name: string
     description?: string | null
@@ -151,7 +237,7 @@ export async function generateCategorySEO(category: {
         title,
         description: fullDescription,
         type: 'website',
-        url: `/categories/${category.slug}`,
+        url: Paths.categories.detail(category.slug),
         keywords: [
             category.name,
             'category',
@@ -169,7 +255,7 @@ export async function generateCategoriesListSEO(): Promise<Metadata> {
         title: 'Categories - Browse Content by Topic',
         description: 'Explore our content categories. Find articles, tutorials, and resources organized by topic to help you discover exactly what you\'re looking for.',
         type: 'website',
-        url: '/categories',
+        url: Paths.categories.list,
         keywords: [
             'categories',
             'topics',
@@ -187,7 +273,7 @@ export async function generateAuthorsListSEO(): Promise<Metadata> {
         title: 'Authors - Expert Writers & Content Creators',
         description: 'Meet our talented team of authors and content creators. Discover their expertise, read their articles, and connect with industry experts.',
         type: 'website',
-        url: '/authors',
+        url: Paths.authors.list,
         keywords: [
             'authors',
             'writers',
@@ -221,7 +307,7 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage', 
             "@type": "Person",
             "name": author.name,
             "description": author.bio || `Author and content creator with ${author.articlesCount || 0} published articles.`,
-            "url": `${baseUrl}/authors/${slug}`,
+            "url": `${baseUrl}${Paths.authors.detail(slug)}`,
             "image": author.avatar || undefined,
             "jobTitle": "Author",
             "worksFor": {
@@ -236,7 +322,7 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage', 
             ].filter(Boolean),
             "mainEntityOfPage": {
                 "@type": "WebPage",
-                "@id": `${baseUrl}/authors/${slug}`
+                "@id": `${baseUrl}${Paths.authors.detail(slug)}`
             }
         }
     }
@@ -248,7 +334,7 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage', 
             "@type": "CollectionPage",
             "name": "Authors",
             "description": "Meet our talented team of authors and content creators",
-            "url": `${baseUrl}/authors`,
+            "url": `${baseUrl}${Paths.authors.list}`,
             "mainEntity": {
                 "@type": "ItemList",
                 "numberOfItems": pagination.total,
@@ -259,7 +345,7 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage', 
                         "@type": "Person",
                         "name": author.name,
                         "description": author.bio || `Author with ${author.articlesCount || 0} published articles`,
-                        "url": `${baseUrl}/authors/${author.slug}`,
+                        "url": `${baseUrl}${Paths.authors.detail(author.slug)}`,
                         "image": author.avatar || undefined,
                         "jobTitle": "Author"
                     }

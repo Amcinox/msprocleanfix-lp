@@ -6,119 +6,110 @@ import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { Paths } from '@/routes/paths'
 
 interface ArticleDetailsProps {
     slug: string
-    initialArticleData?: any
-    initialRelatedData?: any
 }
 
-export default function ArticleDetails({
-    slug,
-    initialArticleData,
-    initialRelatedData
-}: ArticleDetailsProps) {
+export default function ArticleDetails({ slug }: ArticleDetailsProps) {
     const { data: article, isLoading, error } = useArticleBySlug(slug)
 
     const { data: relatedArticles } = useRelatedArticles(
-        article?.id || initialArticleData?.id || '',
-        article?.categoryId || initialArticleData?.categoryId || null,
+        article?.id || '',
+        article?.categoryId || null,
         3
     )
 
-    // Use server data if available, otherwise use query data
-    const articleData = article || initialArticleData
-    const relatedData = relatedArticles || initialRelatedData
-
-    if (isLoading && !initialArticleData) return <div>Loading article...</div>
+    if (isLoading) return <div>Loading article...</div>
     if (error) return <div>Error loading article</div>
-    if (!articleData) return notFound()
+    if (!article) return notFound()
 
     return (
         <>
             {/* Breadcrumb */}
             <nav className="mb-8 text-sm text-muted-foreground">
-                <Link href="/articles" className="hover:underline">Articles</Link>
-                {articleData.category && (
+                <Link href={Paths.articles.list} className="hover:underline">Articles</Link>
+                {article.category && (
                     <>
                         <span className="mx-2">/</span>
-                        <Link href={`/categories/${articleData.category.slug}`} className="hover:underline">
-                            {articleData.category.name}
+                        <Link href={Paths.categories.detail(article.category.slug)} className="hover:underline">
+                            {article.category.name}
                         </Link>
                     </>
                 )}
                 <span className="mx-2">/</span>
-                <span>{articleData.title}</span>
+                <span>{article.title}</span>
             </nav>
 
             <article className="max-w-4xl mx-auto">
                 {/* Header */}
                 <header className="mb-8">
-                    <h1 className="text-4xl font-bold mb-4">{articleData.title}</h1>
+                    <h1 className="text-4xl font-bold mb-4">{article.title}</h1>
 
                     <div className="flex items-center gap-4 mb-6 text-muted-foreground">
-                        {articleData.author && (
+                        {article.author && (
                             <div className="flex items-center gap-2">
-                                {articleData.author.avatar && (
+                                {article.author.avatar && (
                                     <Image
-                                        src={articleData.author.avatar}
-                                        alt={articleData.author.name}
+                                        src={article.author.avatar}
+                                        alt={article.author.name}
                                         width={32}
                                         height={32}
                                         className="rounded-full"
                                     />
                                 )}
-                                <Link href={`/authors/${articleData.author.slug}`} className="hover:underline">
-                                    {articleData.author.name}
+                                <Link href={Paths.authors.detail(article.author.slug)} className="hover:underline">
+                                    {article.author.name}
                                 </Link>
                             </div>
                         )}
 
-                        {articleData.publishedAt && (
-                            <span>{new Date(articleData.publishedAt).toLocaleDateString('en-US', {
+                        {article.publishedAt && (
+                            <span>{new Date(article.publishedAt).toLocaleDateString('en-US', {
                                 year: 'numeric',
                                 month: 'long',
                                 day: 'numeric'
                             })}</span>
                         )}
 
-                        {articleData.readingTime && (
-                            <span>{articleData.readingTime} min read</span>
+                        {article.readingTime && (
+                            <span>{article.readingTime} min read</span>
                         )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 mb-6">
-                        {articleData.category && (
+                        {article.category && (
                             <Badge
                                 variant="secondary"
-                                style={{ backgroundColor: articleData.category.color || undefined }}
+                                style={{ backgroundColor: article.category.color || undefined }}
                             >
-                                <Link href={`/categories/${articleData.category.slug}`}>
-                                    {articleData.category.name}
+                                <Link href={Paths.categories.detail(article.category.slug)}>
+                                    {article.category.name}
                                 </Link>
                             </Badge>
                         )}
 
-                        {articleData.parsedTags?.map((tag: string) => (
+                        {article.parsedTags?.map((tag: string) => (
                             <Badge key={tag} variant="outline">
                                 {tag}
                             </Badge>
                         ))}
                     </div>
 
-                    {articleData.excerpt && (
+                    {article.excerpt && (
                         <p className="text-xl text-muted-foreground leading-relaxed">
-                            {articleData.excerpt}
+                            {article.excerpt}
                         </p>
                     )}
                 </header>
 
                 {/* Cover Image */}
-                {articleData.coverImage && (
+                {article.coverImage && (
                     <div className="relative h-96 w-full mb-8 rounded-lg overflow-hidden">
                         <Image
-                            src={articleData.coverImage}
-                            alt={articleData.title}
+                            src={article.coverImage}
+                            alt={article.title}
                             fill
                             className="object-cover"
                         />
@@ -127,21 +118,21 @@ export default function ArticleDetails({
 
                 {/* Content */}
                 <div className="prose prose-lg max-w-none mb-12">
-                    {articleData.content ? (
-                        <div dangerouslySetInnerHTML={{ __html: articleData.content }} />
+                    {article.content ? (
+                        <div dangerouslySetInnerHTML={{ __html: article.content }} />
                     ) : (
                         <p>No content available.</p>
                     )}
                 </div>
 
                 {/* Author Bio */}
-                {articleData.author && (
+                {article.author && (
                     <div className="border-t pt-8 mb-12">
                         <div className="flex items-start gap-4">
-                            {articleData.author.avatar && (
+                            {article.author.avatar && (
                                 <Image
-                                    src={articleData.author.avatar}
-                                    alt={articleData.author.name}
+                                    src={article.author.avatar}
+                                    alt={article.author.name}
                                     width={64}
                                     height={64}
                                     className="rounded-full"
@@ -149,12 +140,12 @@ export default function ArticleDetails({
                             )}
                             <div>
                                 <h3 className="text-xl font-semibold mb-2">
-                                    <Link href={`/authors/${articleData.author.slug}`} className="hover:underline">
-                                        {articleData.author.name}
+                                    <Link href={Paths.authors.detail(article.author.slug)} className="hover:underline">
+                                        {article.author.name}
                                     </Link>
                                 </h3>
-                                {articleData.author.bio && (
-                                    <p className="text-muted-foreground">{articleData.author.bio}</p>
+                                {article.author.bio && (
+                                    <p className="text-muted-foreground">{article.author.bio}</p>
                                 )}
                             </div>
                         </div>
@@ -162,11 +153,11 @@ export default function ArticleDetails({
                 )}
 
                 {/* Related Articles */}
-                {relatedData && relatedData.length > 0 && (
+                {relatedArticles && relatedArticles.length > 0 && (
                     <div className="border-t pt-8">
                         <h2 className="text-2xl font-bold mb-6">Related Articles</h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            {relatedData.map((relatedArticle: any) => (
+                            {relatedArticles.map((relatedArticle: any) => (
                                 <Card key={relatedArticle.id} className="overflow-hidden">
                                     {relatedArticle.coverImage && (
                                         <div className="relative h-32 w-full">
@@ -180,7 +171,7 @@ export default function ArticleDetails({
                                     )}
                                     <CardHeader>
                                         <CardTitle className="line-clamp-2 text-base">
-                                            <Link href={`/articles/${relatedArticle.slug}`} className="hover:underline">
+                                            <Link href={Paths.articles.detail(relatedArticle.slug)} className="hover:underline">
                                                 {relatedArticle.title}
                                             </Link>
                                         </CardTitle>

@@ -4,7 +4,7 @@ import { useAuthorBySlug } from '@/features/authors/hooks/useAuthorBySlug'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import Image from 'next/image'
-import { PATHS } from '@/constants/paths'
+import { Paths } from '@/routes/paths'
 import { generateStructuredData } from '@/lib/seo'
 
 interface AuthorDetailsProps {
@@ -45,7 +45,7 @@ export default function AuthorDetails({ slug }: AuthorDetailsProps) {
 
             {/* Breadcrumb */}
             <nav className="mb-8 text-sm text-muted-foreground">
-                <Link href={PATHS.AUTHORS.LIST} className="hover:underline">Authors</Link>
+                <Link href={Paths.authors.list} className="hover:underline">Authors</Link>
                 <span className="mx-2">/</span>
                 <span>{author.name}</span>
             </nav>
@@ -128,7 +128,7 @@ export default function AuthorDetails({ slug }: AuthorDetailsProps) {
             {/* View Articles Link */}
             <div className="mt-8 text-center">
                 <Link
-                    href={`${PATHS.ARTICLES.LIST}?author=${slug}`}
+                    href={`${Paths.articles.list}?author=${slug}`}
                     className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                 >
                     View All Articles by {author.name}

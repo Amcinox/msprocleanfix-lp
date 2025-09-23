@@ -8,7 +8,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { notFound } from 'next/navigation'
-import { PATHS } from '@/constants/paths'
+import { Paths } from '@/routes/paths'
 
 interface CategoryDetailsProps {
     slug: string
@@ -38,7 +38,7 @@ export default function CategoryDetails({ slug }: CategoryDetailsProps) {
         <>
             {/* Breadcrumb */}
             <nav className="mb-8 text-sm text-muted-foreground">
-                <Link href={PATHS.CATEGORIES.LIST} className="hover:underline">Categories</Link>
+                <Link href={Paths.categories.list} className="hover:underline">Categories</Link>
                 <span className="mx-2">/</span>
                 <span>{category.name}</span>
             </nav>
@@ -101,13 +101,13 @@ export default function CategoryDetails({ slug }: CategoryDetailsProps) {
                                         )}
                                         <CardHeader>
                                             <CardTitle className="line-clamp-2">
-                                                <Link href={PATHS.ARTICLES.DETAIL(article.slug)} className="hover:underline">
+                                                <Link href={Paths.articles.detail(article.slug)} className="hover:underline">
                                                     {article.title}
                                                 </Link>
                                             </CardTitle>
                                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                                 {article.author && (
-                                                    <Link href={PATHS.AUTHORS.DETAIL(article.author.slug)} className="hover:underline">
+                                                    <Link href={Paths.authors.detail(article.author.slug)} className="hover:underline">
                                                         {article.author.name}
                                                     </Link>
                                                 )}
@@ -148,7 +148,7 @@ export default function CategoryDetails({ slug }: CategoryDetailsProps) {
                                     if (pageNum > 1) searchParams.set('page', pageNum.toString())
                                     if (search) searchParams.set('search', search)
                                     const queryString = searchParams.toString()
-                                    const href = queryString ? `${PATHS.CATEGORIES.DETAIL(slug)}?${queryString}` : PATHS.CATEGORIES.DETAIL(slug)
+                                    const href = queryString ? `${Paths.categories.detail(slug)}?${queryString}` : Paths.categories.detail(slug)
 
                                     return (
                                         <Link

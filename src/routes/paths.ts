@@ -8,32 +8,47 @@ const Paths = {
     home: {
         root: ROOTS.ROOT,
     },
-    auth: {
-        root: ROOTS.AUTH,
-        login: `${ROOTS.AUTH}signin`,
-        register: `${ROOTS.AUTH}signup`,
-        forgot_password: `${ROOTS.AUTH}forgot-password`,
-        reset_password: `${ROOTS.AUTH}reset-password`,
+    // Content paths
+    authors: {
+        list: '/authors',
+        detail: (slug: string) => `/authors/${slug}`,
     },
-    dashboard: {
-        root: ROOTS.DASHBOARD,
-        product: {
-            root: `${ROOTS.DASHBOARD}/product`,
-            view: ({ procudt_id }: { procudt_id: string }) =>
-                `${ROOTS.DASHBOARD}/product/${procudt_id}`,
-        },
-        profile: {
-            root: `${ROOTS.DASHBOARD}/profile`,
-        },
-        kanban: {
-            root: `${ROOTS.DASHBOARD}/kanban`,
-        },
+    articles: {
+        list: '/articles',
+        detail: (slug: string) => `/articles/${slug}`,
     },
-    landing: {
-        root: ROOTS.ROOT,
-        privacy: `${ROOTS.ROOT}privacy`,
-        terms: `${ROOTS.ROOT}terms`,
+    categories: {
+        list: '/categories',
+        detail: (slug: string) => `/categories/${slug}`,
     },
+    page: (slug: string) => `/${slug}`,
 };
+
+/**
+ * Get absolute URL for any path
+ * Dynamically determines the base URL from request headers to support multiple domains
+ */
+export function getAbsoluteUrl(path: string): string {
+    // Handle already absolute URLs
+    if (path.startsWith('http')) {
+        return path
+    }
+
+    // Server-side: get from headers
+    if (typeof window === 'undefined') {
+        try {
+            const { headers } = require('next/headers')
+            const headersList = headers()
+            const host = headersList.get('host')
+            const protocol = headersList.get('x-forwarded-proto') || 'http'
+            return `${protocol}://${host}${path}`
+        } catch {
+            return `http://localhost:3000${path}`
+        }
+    }
+
+    // Client-side: use window.location
+    return `${window.location.origin}${path}`
+}
 
 export { Paths, ROOTS };

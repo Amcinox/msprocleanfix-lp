@@ -7,12 +7,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import type { GetArticlesClient } from '@/features/articles/schemas'
+import { Paths } from '@/routes/paths'
 
-interface ArticlesListProps {
-    initialData?: any
-}
+interface ArticlesListProps { }
 
-export default function ArticlesList({ initialData }: ArticlesListProps) {
+export default function ArticlesList({ }: ArticlesListProps) {
     const searchParams = useSearchParams()
     const page = parseInt(searchParams.get('page') || '1')
     const category = searchParams.get('category')
@@ -31,19 +30,16 @@ export default function ArticlesList({ initialData }: ArticlesListProps) {
 
     const { data, isLoading, error } = useArticles(queryParams)
 
-    // Use server data if available, otherwise use query data
-    const articlesData = data || initialData
-
-    if (isLoading && !initialData) return <div>Loading articles...</div>
+    if (isLoading) return <div>Loading articles...</div>
     if (error) return <div>Error loading articles</div>
-    if (!articlesData) return <div>No articles found</div>
+    if (!data) return <div>No articles found</div>
 
     return (
         <>
             <h1 className="text-3xl font-bold mb-8">Articles</h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {articlesData.articles.map((article: any) => (
+                {data.articles.map((article: any) => (
                     <Card key={article.id} className="overflow-hidden">
                         {article.coverImage && (
                             <div className="relative h-48 w-full">
@@ -57,13 +53,13 @@ export default function ArticlesList({ initialData }: ArticlesListProps) {
                         )}
                         <CardHeader>
                             <CardTitle className="line-clamp-2">
-                                <Link href={`/articles/${article.slug}`} className="hover:underline">
+                                <Link href={Paths.articles.detail(article.slug)} className="hover:underline">
                                     {article.title}
                                 </Link>
                             </CardTitle>
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 {article.author && (
-                                    <Link href={`/authors/${article.author.slug}`} className="hover:underline">
+                                    <Link href={Paths.authors.detail(article.author.slug)} className="hover:underline">
                                         {article.author.name}
                                     </Link>
                                 )}
@@ -106,20 +102,30 @@ export default function ArticlesList({ initialData }: ArticlesListProps) {
             </div>
 
             {/* Pagination */}
-            {articlesData.pagination.totalPages > 1 && (
+            {data.pagination.totalPages > 1 && (
                 <div className="flex justify-center mt-8 gap-2">
-                    {Array.from({ length: articlesData.pagination.totalPages }, (_, i) => i + 1).map((pageNum) => (
-                        <Link
-                            key={pageNum}
-                            href={`/articles?page=${pageNum}${category ? `&category=${category}` : ''}${author ? `&author=${author}` : ''}${search ? `&search=${search}` : ''}`}
-                            className={`px-3 py-1 rounded border ${pageNum === page
-                                ? 'bg-primary text-primary-foreground'
-                                : 'hover:bg-muted'
-                                }`}
-                        >
-                            {pageNum}
-                        </Link>
-                    ))}
+                    {Array.from({ length: data.pagination.totalPages }, (_, i) => i + 1).map((pageNum) => {
+                        const searchParams = new URLSearchParams()
+                        if (pageNum > 1) searchParams.set('page', pageNum.toString())
+                        if (category) searchParams.set('category', category)
+                        if (author) searchParams.set('author', author)
+                        if (search) searchParams.set('search', search)
+                        const queryString = searchParams.toString()
+                        const href = queryString ? `${Paths.articles.list}?${queryString}` : Paths.articles.list
+
+                        return (
+                            <Link
+                                key={pageNum}
+                                href={href}
+                                className={`px-3 py-1 rounded border ${pageNum === page
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'hover:bg-muted'
+                                    }`}
+                            >
+                                {pageNum}
+                            </Link>
+                        )
+                    })}
                 </div>
             )}
         </>

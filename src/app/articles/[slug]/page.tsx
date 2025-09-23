@@ -1,9 +1,14 @@
 import { Suspense } from 'react'
+import { Metadata } from 'next'
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import { notFound } from 'next/navigation'
 import { getArticleBySlug, getRelatedArticles } from '@/features/articles/actions'
 import { articleKeys } from '@/features/articles/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
-import { HydrationProvider } from '@/components/hydration-provider'
 import { ArticleDetails } from '@/features/articles/components'
+import ArticleDetailsSkeleton from '@/features/articles/components/article-details-skeleton'
+import getQueryClient from '@/lib/get-query-client'
+import { generateArticleSEO } from '@/lib/seo'
 
 interface ArticlePageProps {
     params: Promise<{
@@ -11,47 +16,60 @@ interface ArticlePageProps {
     }>
 }
 
+export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+    const { slug } = await params
+
+    try {
+        const article = await getArticleBySlug(slug)
+
+        if (!article) {
+            return {
+                title: 'Article Not Found',
+                description: 'The requested article could not be found.',
+            }
+        }
+
+        return await generateArticleSEO({ ...article, slug })
+    } catch (error) {
+        return {
+            title: 'Article Not Found',
+            description: 'The requested article could not be found.',
+        }
+    }
+}
+
 export default async function ArticlePage({ params }: ArticlePageProps) {
     const { slug } = await params
 
-    // Fetch data on server
-    let initialArticleData = null
-    let initialRelatedData = null
+    const queryClient = getQueryClient()
 
     try {
-        // Fetch article data
-        initialArticleData = await getArticleBySlug(slug)
+        // Prefetch article data
+        const article = await queryClient.fetchQuery({
+            queryKey: articleKeys.detail(slug),
+            queryFn: () => getArticleBySlug(slug),
+        })
 
-        // Fetch related articles data
-        if (initialArticleData) {
-            initialRelatedData = await getRelatedArticles(
-                initialArticleData.id,
-                initialArticleData.categoryId,
-                3
-            )
+        // Prefetch related articles if article exists
+        if (article) {
+            await queryClient.prefetchQuery({
+                queryKey: articleKeys.related(article.id, article.categoryId, 3),
+                queryFn: () => getRelatedArticles(article.id, article.categoryId, 3),
+            })
         }
     } catch (error) {
-        // Server-side error - will fall back to client-side fetching
+        notFound()
     }
 
-    const articleQueryKey = [...articleKeys.detail(slug)]
-    const relatedQueryKey = initialArticleData
-        ? [...articleKeys.related(initialArticleData.id, initialArticleData.categoryId, 3)]
-        : []
+    const dehydratedState = dehydrate(queryClient)
 
     return (
         <PageContainer>
-            <HydrationProvider queryKey={articleQueryKey} data={initialArticleData}>
-                <HydrationProvider queryKey={relatedQueryKey} data={initialRelatedData}>
-                    <Suspense fallback={<div>Loading article...</div>}>
-                        <ArticleDetails
-                            slug={slug}
-                            initialArticleData={initialArticleData}
-                            initialRelatedData={initialRelatedData}
-                        />
-                    </Suspense>
-                </HydrationProvider>
-            </HydrationProvider>
+            <HydrationBoundary state={dehydratedState}>
+                <Suspense fallback={<ArticleDetailsSkeleton />}>
+                    <ArticleDetails slug={slug} />
+                </Suspense>
+            </HydrationBoundary>
         </PageContainer>
     )
 }

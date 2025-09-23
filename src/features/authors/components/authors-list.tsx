@@ -7,7 +7,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import type { GetAuthorsClient } from '@/features/authors/schemas'
-import { PATHS } from '@/constants/paths'
+import { Paths } from '@/routes/paths'
 
 export default function AuthorsList() {
     const searchParams = useSearchParams()
@@ -79,7 +79,7 @@ export default function AuthorsList() {
                                 </div>
                             )}
                             <CardTitle className="text-center">
-                                <Link href={PATHS.AUTHORS.DETAIL(author.slug)} className="hover:underline">
+                                <Link href={Paths.authors.detail(author.slug)} className="hover:underline">
                                     {author.name}
                                 </Link>
                             </CardTitle>
@@ -94,7 +94,7 @@ export default function AuthorsList() {
                                 </p>
                             )}
                             <Link
-                                href={PATHS.AUTHORS.DETAIL(author.slug)}
+                                href={Paths.authors.detail(author.slug)}
                                 className="text-sm text-primary hover:underline"
                             >
                                 View articles →
@@ -112,7 +112,7 @@ export default function AuthorsList() {
                         if (pageNum > 1) searchParams.set('page', pageNum.toString())
                         if (search) searchParams.set('search', search)
                         const queryString = searchParams.toString()
-                        const href = queryString ? `${PATHS.AUTHORS.LIST}?${queryString}` : PATHS.AUTHORS.LIST
+                        const href = queryString ? `${Paths.authors.list}?${queryString}` : Paths.authors.list
 
                         return (
                             <Link
