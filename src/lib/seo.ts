@@ -287,7 +287,94 @@ export async function generateAuthorsListSEO(): Promise<Metadata> {
     })
 }
 
-export async function generateStructuredData(type: 'Person' | 'CollectionPage', data: any) {
+export async function generatePageSEO(page: {
+    title: string
+    excerpt?: string | null
+    content?: string | null
+    slug: string
+    updatedAt?: string | null
+    seo?: {
+        metaTitle?: string | null
+        metaDescription?: string | null
+        keywords?: string | null
+        ogImage?: string | null
+        ogTitle?: string | null
+        ogDescription?: string | null
+        canonicalUrl?: string | null
+        noIndex?: boolean
+        noFollow?: boolean
+    } | null
+}): Promise<Metadata> {
+    // Use SEO data if available, otherwise fallback to page data
+    const title = page.seo?.metaTitle || page.title
+    const description = page.seo?.metaDescription ||
+        page.excerpt ||
+        (page.content ? `${page.content.replace(/<[^>]*>/g, '').slice(0, 155)}${page.content.length > 155 ? '...' : ''}` : `Read more about ${page.title}`)
+
+    // Parse keywords if available
+    let keywords: string[] = [
+        page.title.toLowerCase().split(' '),
+        'page',
+        'content'
+    ].flat().filter(Boolean)
+
+    try {
+        if (page.seo?.keywords) {
+            const seoKeywords = JSON.parse(page.seo.keywords)
+            if (Array.isArray(seoKeywords)) {
+                keywords.push(...seoKeywords)
+            }
+        }
+    } catch {
+        // Invalid JSON keywords
+    }
+
+    const seoConfig: SEOConfig = {
+        title,
+        description,
+        type: 'website',
+        url: Paths.page(page.slug),
+        keywords,
+        modifiedTime: page.updatedAt || undefined,
+    }
+
+    // Add OG image if available
+    if (page.seo?.ogImage) {
+        seoConfig.images = [
+            {
+                url: page.seo.ogImage,
+                width: 1200,
+                height: 630,
+                alt: page.seo?.ogTitle || title,
+            }
+        ]
+    }
+
+    const metadata = await generateSEO(seoConfig)
+
+    // Apply SEO-specific overrides
+    if (page.seo) {
+        return {
+            ...metadata,
+            openGraph: {
+                ...metadata.openGraph,
+                title: page.seo.ogTitle || metadata.openGraph?.title,
+                description: page.seo.ogDescription || metadata.openGraph?.description,
+            },
+            robots: {
+                index: !page.seo.noIndex,
+                follow: !page.seo.noFollow,
+            },
+            alternates: {
+                canonical: page.seo.canonicalUrl || metadata.alternates?.canonical,
+            }
+        }
+    }
+
+    return metadata
+}
+
+export async function generateStructuredData(type: 'Person' | 'CollectionPage' | 'WebPage', data: any) {
     const baseUrl = getBaseUrlFromHeaders()
 
     // Try to get website config, fallback to defaults if not available
@@ -350,6 +437,33 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage', 
                         "jobTitle": "Author"
                     }
                 }))
+            }
+        }
+    }
+
+    if (type === 'WebPage') {
+        const { page } = data
+        return {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": page.title,
+            "description": page.excerpt || page.seo?.metaDescription || `Learn more about ${page.title}`,
+            "url": `${baseUrl}${Paths.page(page.slug)}`,
+            "dateModified": page.updatedAt,
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": siteName,
+                "url": baseUrl
+            },
+            "mainEntity": {
+                "@type": "Article",
+                "headline": page.title,
+                "description": page.excerpt || page.seo?.metaDescription || `Learn more about ${page.title}`,
+                "dateModified": page.updatedAt,
+                "author": {
+                    "@type": "Organization",
+                    "name": siteName
+                }
             }
         }
     }

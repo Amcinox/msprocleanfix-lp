@@ -1,9 +1,13 @@
 import { Suspense } from 'react'
+import { Metadata } from 'next'
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import { notFound } from 'next/navigation'
 import { getPageBySlug } from '@/features/pages/actions'
 import { pageKeys } from '@/features/pages/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
-import { HydrationProvider } from '@/components/hydration-provider'
-import { PageDetails } from '@/features/pages/components'
+import { PageDetails, PageDetailsSkeleton } from '@/features/pages/components'
+import { generatePageSEO, generateStructuredData } from '@/lib/seo'
+import getQueryClient from '@/lib/get-query-client'
 
 interface PageProps {
     params: Promise<{
@@ -11,26 +15,62 @@ interface PageProps {
     }>
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+    const { slug } = await params
+
+    try {
+        const page = await getPageBySlug(slug)
+
+        if (!page) {
+            return {
+                title: 'Page Not Found',
+                description: 'The requested page could not be found.',
+            }
+        }
+
+        // Generate structured data
+        const structuredData = await generateStructuredData('WebPage', { page })
+
+        const metadata = await generatePageSEO(page)
+
+        return {
+            ...metadata,
+            other: {
+                'structured-data': JSON.stringify(structuredData)
+            }
+        }
+    } catch {
+        return {
+            title: 'Page',
+            description: 'Learn more about this page.',
+        }
+    }
+}
+
 export default async function DynamicPage({ params }: PageProps) {
     const { slug } = await params
 
-    // Fetch data on server
-    let initialData = null
+    const queryClient = getQueryClient()
+
     try {
-        initialData = await getPageBySlug(slug)
+        // Prefetch page data
+        await queryClient.fetchQuery({
+            queryKey: pageKeys.detail(slug),
+            queryFn: () => getPageBySlug(slug),
+        })
     } catch (error) {
-        // Server-side error - will fall back to client-side fetching
+        notFound()
     }
 
-    const queryKey = [...pageKeys.detail(slug)]
+    const dehydratedState = dehydrate(queryClient)
 
     return (
         <PageContainer>
-            <HydrationProvider queryKey={queryKey} data={initialData}>
-                <Suspense fallback={<div>Loading page...</div>}>
-                    <PageDetails slug={slug} initialData={initialData} />
+            <HydrationBoundary state={dehydratedState}>
+                <Suspense fallback={<PageDetailsSkeleton />}>
+                    <PageDetails slug={slug} />
                 </Suspense>
-            </HydrationProvider>
+            </HydrationBoundary>
         </PageContainer>
     )
 }
