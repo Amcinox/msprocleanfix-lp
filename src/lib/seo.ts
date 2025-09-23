@@ -25,12 +25,12 @@ export interface SEOConfig {
 /**
  * Get base URL from request headers (supports multiple domains)
  */
-function getBaseUrlFromHeaders(): string {
+async function getBaseUrlFromHeaders(): Promise<string> {
     // In server components, we can get the URL from headers
     if (typeof window === 'undefined') {
         try {
             const { headers } = require('next/headers')
-            const headersList = headers()
+            const headersList = await headers()
             const host = headersList.get('host')
             const protocol = headersList.get('x-forwarded-proto') || 'http'
             return `${protocol}://${host}`
@@ -50,7 +50,7 @@ const DEFAULT_CONFIG = {
 }
 
 export async function generateSEO(config: SEOConfig): Promise<Metadata> {
-    const baseUrl = getBaseUrlFromHeaders()
+    const baseUrl = await getBaseUrlFromHeaders()
     const fullUrl = config.url ? `${baseUrl}${config.url}` : baseUrl
 
     // Try to get website config, fallback to defaults if not available
@@ -287,6 +287,44 @@ export async function generateAuthorsListSEO(): Promise<Metadata> {
     })
 }
 
+export async function generateHomeSEO(): Promise<Metadata> {
+    // Try to get website config, fallback to defaults if not available
+    let websiteConfig: WebsiteConfig | null = null
+    try {
+        websiteConfig = await getWebsiteConfig()
+    } catch {
+        // Fallback to defaults if website config is not available
+    }
+
+    const title = websiteConfig?.general?.name || 'Next Template'
+    const description = websiteConfig?.general?.description || 'Build amazing applications with our platform. Powerful tools, easy integration, and exceptional performance.'
+    const logoImageUrl = websiteConfig?.general?.logo?.imageUrl
+
+    return await generateSEO({
+        title,
+        description,
+        type: 'website',
+        url: Paths.home.root,
+        keywords: [
+            'platform',
+            'tools',
+            'development',
+            'applications',
+            'software',
+            'technology',
+            'solutions'
+        ],
+        images: logoImageUrl ? [
+            {
+                url: logoImageUrl,
+                width: 1200,
+                height: 630,
+                alt: title,
+            }
+        ] : [],
+    })
+}
+
 export async function generatePageSEO(page: {
     title: string
     excerpt?: string | null
@@ -375,7 +413,7 @@ export async function generatePageSEO(page: {
 }
 
 export async function generateStructuredData(type: 'Person' | 'CollectionPage' | 'WebPage', data: any) {
-    const baseUrl = getBaseUrlFromHeaders()
+    const baseUrl = await getBaseUrlFromHeaders()
 
     // Try to get website config, fallback to defaults if not available
     let websiteConfig: WebsiteConfig | null = null

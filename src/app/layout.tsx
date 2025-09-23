@@ -7,23 +7,29 @@ import { cookies } from 'next/headers';
 import { cn } from '@/lib/utils';
 import { fontVariables } from '@/lib/font';
 import { getWebsiteConfig } from '@/features/website/actions';
+import { generateHomeSEO } from '@/lib/seo';
 import './globals.css';
 import './theme.css';
 import LandingLayout from '@/layout/landing/LandingLayout';
 
 export const runtime = 'edge'
 
-
-
 const META_THEME_COLORS = {
   light: '#ffffff',
   dark: '#09090b'
 };
 
-export const metadata: Metadata = {
-  title: 'Next ',
-  description: 'Basic dashboard with Next.js'
-};
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    return await generateHomeSEO()
+  } catch (error) {
+    // Fallback metadata if website config fails
+    return {
+      title: 'Next Template',
+      description: 'Build amazing applications with our platform. Powerful tools, easy integration, and exceptional performance.',
+    }
+  }
+}
 
 export const viewport: Viewport = {
   themeColor: META_THEME_COLORS.light

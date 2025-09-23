@@ -51,19 +51,37 @@ export default function Footer() {
                         transition={{ type: "spring", stiffness: 300 }}
                     >
                         <Link href="/" className="flex items-center space-x-2">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-primary/70 flex items-center justify-center relative overflow-hidden group">
-                                <motion.span
-                                    className="text-primary-foreground font-bold text-xl relative z-10"
-                                    whileHover={{ rotate: 360 }}
-                                    transition={{ duration: 0.5 }}
-                                >
-                                    {logoTitle.charAt(0).toUpperCase()}
-                                </motion.span>
-                                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                            </div>
-                            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-                                {logoTitle}
-                            </span>
+                            {websiteConfig?.general?.logo?.imageUrl ? (
+                                <div className="flex items-center space-x-2">
+                                    <Image
+                                        src={websiteConfig.general.logo.imageUrl}
+                                        alt={logoTitle}
+                                        width={40}
+                                        height={40}
+                                        className="h-10 w-auto"
+                                        priority
+                                    />
+                                    <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
+                                        {logoTitle}
+                                    </span>
+                                </div>
+                            ) : (
+                                <div className="flex items-center space-x-2">
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-primary/70 flex items-center justify-center relative overflow-hidden group">
+                                        <motion.span
+                                            className="text-primary-foreground font-bold text-xl relative z-10"
+                                            whileHover={{ rotate: 360 }}
+                                            transition={{ duration: 0.5 }}
+                                        >
+                                            {logoTitle.charAt(0).toUpperCase()}
+                                        </motion.span>
+                                        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                    </div>
+                                    <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
+                                        {logoTitle}
+                                    </span>
+                                </div>
+                            )}
                         </Link>
                     </motion.div>
 
@@ -109,6 +127,7 @@ export default function Footer() {
                         <p className="text-foreground/60 mb-6 max-w-md">
                             {description}
                         </p>
+
                         <div className="flex items-center space-x-2">
                             <motion.div
                                 className="h-8 w-px bg-gradient-to-b from-primary to-primary/70"
@@ -117,7 +136,7 @@ export default function Footer() {
                                 transition={{ duration: 0.5, delay: 0.2 }}
                                 viewport={{ once: true }}
                             />
-                            <p className="text-foreground/60 text-sm">Crafted with passion in San Francisco</p>
+                            <p className="text-foreground/60 text-sm">Crafted with passion</p>
                         </div>
                     </motion.div>
 

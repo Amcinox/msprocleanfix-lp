@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ModeToggle } from "@/layout/ThemeToggle/theme-toggle"
 import { useWebsiteConfig } from "@/features/website/hooks"
@@ -29,6 +29,7 @@ export default function Navbar() {
     // Use config navigation or empty array as fallback
     const headerNavigation = websiteConfig?.navigation?.headerNavigation?.sort((a, b) => a.order - b.order) || []
     const logoTitle = websiteConfig?.general?.logo?.title || "Next"
+    const logoImageUrl = websiteConfig?.general?.logo?.imageUrl || null
 
     return (
         <header
@@ -42,9 +43,22 @@ export default function Navbar() {
                     {/* Logo */}
                     <Link
                         href="/"
-                        className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70"
+                        className="flex items-center space-x-2"
                     >
-                        {logoTitle}
+                        {logoImageUrl ? (
+                            <Image
+                                src={logoImageUrl}
+                                alt={logoTitle}
+                                width={120}
+                                height={32}
+                                className="h-8 w-auto"
+                                priority
+                            />
+                        ) : (
+                            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
+                                {logoTitle}
+                            </span>
+                        )}
                     </Link>
 
                     {/* Desktop Navigation */}
@@ -62,26 +76,9 @@ export default function Navbar() {
                         ))}
                     </nav>
 
-                    {/* Desktop Auth Buttons and Theme Toggle */}
+                    {/* Desktop Theme Toggle */}
                     <div className="hidden md:flex items-center space-x-4">
                         <ModeToggle />
-                        <Link href="/signin">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="border-border hover:border-foreground/40 hover:bg-foreground/5 transition-all duration-300"
-                            >
-                                Log In
-                            </Button>
-                        </Link>
-                        <Link href="/signup">
-                            <Button
-                                size="sm"
-                                className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground transition-all duration-300 hover:shadow-[0_0_15px_rgba(var(--primary),0.5)]"
-                            >
-                                Sign Up
-                            </Button>
-                        </Link>
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -113,17 +110,6 @@ export default function Navbar() {
                                 {item.label}
                             </Link>
                         ))}
-                        <div className="flex flex-col space-y-3 pt-4">
-                            <Button
-                                variant="outline"
-                                className="w-full justify-center border-border hover:border-foreground/40 hover:bg-foreground/5"
-                            >
-                                Log In
-                            </Button>
-                            <Button className="w-full justify-center bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground">
-                                Sign Up
-                            </Button>
-                        </div>
                     </div>
                 </div>
             )}
