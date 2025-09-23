@@ -4,7 +4,13 @@ import { getCategories } from '@/features/categories/actions'
 import { categoryKeys } from '@/features/categories/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
 import CategoriesClient from '@/features/categories/components'
+import CategoriesListSkeleton from '@/features/categories/components/categories-list-skeleton'
 import getQueryClient from '@/lib/get-query-client'
+import { generateCategoriesListSEO } from '@/lib/seo'
+
+export async function generateMetadata() {
+    return await generateCategoriesListSEO()
+}
 
 interface CategoriesPageProps {
     searchParams: Promise<{
@@ -29,7 +35,7 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
     return (
         <PageContainer>
             <HydrationBoundary state={dehydratedState}>
-                <Suspense fallback={<div>Loading categories...</div>}>
+                <Suspense fallback={<CategoriesListSkeleton />}>
                     <CategoriesClient />
                 </Suspense>
             </HydrationBoundary>

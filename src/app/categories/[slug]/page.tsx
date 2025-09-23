@@ -1,11 +1,16 @@
 import { Suspense } from 'react'
+import { Metadata } from 'next'
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import { notFound } from 'next/navigation'
 import { getCategoryBySlug } from '@/features/categories/actions'
 import { getArticles } from '@/features/articles/actions'
 import { categoryKeys } from '@/features/categories/constants/query-keys'
 import { articleKeys } from '@/features/articles/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
-import { HydrationProvider } from '@/components/hydration-provider'
 import { CategoryDetails } from '@/features/categories/components'
+import CategoryDetailsSkeleton from '@/features/categories/components/category-details-skeleton'
+import getQueryClient from '@/lib/get-query-client'
+import { generateCategorySEO } from '@/lib/seo'
 
 interface CategoryPageProps {
     params: Promise<{
@@ -17,59 +22,65 @@ interface CategoryPageProps {
     }>
 }
 
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+    const { slug } = await params
+
+    try {
+        const category = await getCategoryBySlug(slug)
+
+        if (!category) {
+            return {
+                title: 'Category Not Found',
+                description: 'The requested category could not be found.',
+            }
+        }
+
+        return await generateCategorySEO({ ...category, slug })
+    } catch (error) {
+        return {
+            title: 'Category Not Found',
+            description: 'The requested category could not be found.',
+        }
+    }
+}
+
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
     const { slug } = await params
     const searchParamsData = await searchParams
-    const page = parseInt(searchParamsData.page || '1')
-    const search = searchParamsData.search
 
-    // Fetch data on server
-    let initialCategoryData = null
-    let initialArticlesData = null
+    const queryClient = getQueryClient()
 
     try {
-        // Fetch category data
-        initialCategoryData = await getCategoryBySlug(slug)
+        // Prefetch category data - let action handle validation
+        await queryClient.prefetchQuery({
+            queryKey: categoryKeys.detail(slug),
+            queryFn: () => getCategoryBySlug(slug),
+        })
 
-        // Fetch articles data
-        if (initialCategoryData) {
-            const articlesParams = {
-                page,
-                limit: 12,
-                sortBy: 'publishedAt' as const,
-                sortOrder: 'desc' as const,
+        // Prefetch articles data - pass all params to action for validation
+        await queryClient.prefetchQuery({
+            queryKey: articleKeys.list({
+                ...searchParamsData,
                 categorySlug: slug,
-                search: search || undefined,
-            }
-            initialArticlesData = await getArticles(articlesParams)
-        }
+            }),
+            queryFn: () => getArticles({
+                ...searchParamsData,
+                categorySlug: slug,
+            }),
+        })
     } catch (error) {
-        // Server-side error - will fall back to client-side fetching
+        notFound()
     }
 
-    const categoryQueryKey = [...categoryKeys.detail(slug)]
-    const articlesQueryKey = [...articleKeys.list({
-        page,
-        limit: 12,
-        sortBy: 'publishedAt',
-        sortOrder: 'desc',
-        categorySlug: slug,
-        search: search || undefined,
-    })]
+    const dehydratedState = dehydrate(queryClient)
 
     return (
         <PageContainer>
-            <HydrationProvider queryKey={categoryQueryKey} data={initialCategoryData}>
-                <HydrationProvider queryKey={articlesQueryKey} data={initialArticlesData}>
-                    <Suspense fallback={<div>Loading category...</div>}>
-                        <CategoryDetails
-                            slug={slug}
-                            initialCategoryData={initialCategoryData}
-                            initialArticlesData={initialArticlesData}
-                        />
-                    </Suspense>
-                </HydrationProvider>
-            </HydrationProvider>
+            <HydrationBoundary state={dehydratedState}>
+                <Suspense fallback={<CategoryDetailsSkeleton />}>
+                    <CategoryDetails slug={slug} />
+                </Suspense>
+            </HydrationBoundary>
         </PageContainer>
     )
 }

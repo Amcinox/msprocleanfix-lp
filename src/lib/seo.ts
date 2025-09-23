@@ -133,6 +133,55 @@ export async function generateAuthorSEO(author: {
     })
 }
 
+export async function generateCategorySEO(category: {
+    name: string
+    description?: string | null
+    slug: string
+    articlesCount?: number
+}): Promise<Metadata> {
+    const title = `${category.name} - Category`
+    const description = category.description
+        ? `${category.description.slice(0, 155)}${category.description.length > 155 ? '...' : ''}`
+        : `Explore articles in the ${category.name} category. Discover insights, tutorials, and expert content.`
+
+    const articlesCount = category.articlesCount || 0
+    const fullDescription = `${description} Browse ${articlesCount} article${articlesCount !== 1 ? 's' : ''} in this category.`
+
+    return await generateSEO({
+        title,
+        description: fullDescription,
+        type: 'website',
+        url: `/categories/${category.slug}`,
+        keywords: [
+            category.name,
+            'category',
+            'articles',
+            'blog posts',
+            'content',
+            'topics',
+            ...(category.name.toLowerCase().split(' '))
+        ],
+    })
+}
+
+export async function generateCategoriesListSEO(): Promise<Metadata> {
+    return await generateSEO({
+        title: 'Categories - Browse Content by Topic',
+        description: 'Explore our content categories. Find articles, tutorials, and resources organized by topic to help you discover exactly what you\'re looking for.',
+        type: 'website',
+        url: '/categories',
+        keywords: [
+            'categories',
+            'topics',
+            'content organization',
+            'browse articles',
+            'blog categories',
+            'content library',
+            'article topics'
+        ],
+    })
+}
+
 export async function generateAuthorsListSEO(): Promise<Metadata> {
     return await generateSEO({
         title: 'Authors - Expert Writers & Content Creators',
