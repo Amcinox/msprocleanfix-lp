@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { getArticles } from '@/features/articles/actions'
-import { articleKeys } from '@/features/articles/hooks'
+import { articleKeys } from '@/features/articles/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
 import { HydrationProvider } from '@/components/hydration-provider'
 import { ArticlesList } from '@/features/articles/components'

@@ -1,6 +1,6 @@
 'use client'
 
-import { useAuthors } from '@/features/authors/hooks'
+import { useAuthors } from '@/features/authors/hooks/useAuthors'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
@@ -8,11 +8,7 @@ import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import type { GetAuthorsClient } from '@/features/authors/schemas'
 
-interface AuthorsListProps {
-    initialData?: any
-}
-
-export default function AuthorsList({ initialData }: AuthorsListProps) {
+export default function AuthorsList() {
     const searchParams = useSearchParams()
     const page = parseInt(searchParams.get('page') || '1')
     const search = searchParams.get('search')
@@ -23,12 +19,9 @@ export default function AuthorsList({ initialData }: AuthorsListProps) {
         search: search || undefined,
     }
 
-    const { data, isLoading, error } = useAuthors(queryParams)
+    const { data: authorsData, isLoading, error } = useAuthors(queryParams)
 
-    // Use server data if available, otherwise use query data
-    const authorsData = data || initialData
-
-    if (isLoading && !initialData) return <div>Loading authors...</div>
+    if (isLoading) return <div>Loading authors...</div>
     if (error) return <div>Error loading authors</div>
     if (!authorsData) return <div>No authors found</div>
 

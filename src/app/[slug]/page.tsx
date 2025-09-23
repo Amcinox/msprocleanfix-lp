@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { getPageBySlug } from '@/features/pages/actions'
-import { pageKeys } from '@/features/pages/hooks'
+import { pageKeys } from '@/features/pages/constants/query-keys'
 import PageContainer from '@/components/layout/page-container'
 import { HydrationProvider } from '@/components/hydration-provider'
 import { PageDetails } from '@/features/pages/components'
