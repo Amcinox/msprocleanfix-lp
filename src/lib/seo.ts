@@ -47,7 +47,7 @@ export async function generateSEO(config: SEOConfig): Promise<Metadata> {
 
     // Get website config - NO FALLBACKS, service must provide real data
     const websiteConfig = await getWebsiteConfig()
-    
+
     if (!websiteConfig?.general?.name) {
         throw new Error('Website configuration is incomplete - missing general.name')
     }
@@ -349,7 +349,7 @@ export async function generateAuthorsListSEO(): Promise<Metadata> {
 export async function generateHomeSEO(): Promise<Metadata> {
     // Get website config - NO FALLBACKS, service must provide real data
     const websiteConfig = await getWebsiteConfig()
-    
+
     if (!websiteConfig?.general?.name || !websiteConfig?.general?.description) {
         throw new Error('Website configuration is incomplete - missing general.name or general.description')
     }
@@ -498,7 +498,7 @@ export async function generateStructuredData(
 
     // Get website config - NO FALLBACKS, service must provide real data
     const websiteConfig = await getWebsiteConfig()
-    
+
     if (!websiteConfig?.general?.name) {
         throw new Error('Website configuration is incomplete - missing general.name')
     }
