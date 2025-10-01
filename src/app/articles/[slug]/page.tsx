@@ -8,7 +8,7 @@ import PageContainer from '@/components/layout/page-container'
 import { ArticleDetails } from '@/features/articles/components'
 import ArticleDetailsSkeleton from '@/features/articles/components/article-details-skeleton'
 import getQueryClient from '@/lib/get-query-client'
-import { generateArticleSEO } from '@/lib/seo'
+import { generateArticleSEO, generateStructuredData } from '@/lib/seo'
 
 interface ArticlePageProps {
     params: Promise<{
@@ -29,7 +29,17 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
             }
         }
 
-        return await generateArticleSEO({ ...article, slug })
+        // Generate structured data for articles
+        const structuredData = await generateStructuredData('Article', { article })
+
+        const metadata = await generateArticleSEO({ ...article, slug })
+
+        return {
+            ...metadata,
+            other: {
+                'structured-data': JSON.stringify(structuredData)
+            }
+        }
     } catch (error) {
         return {
             title: 'Article Not Found',

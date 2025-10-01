@@ -20,15 +20,8 @@ const META_THEME_COLORS = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    return await generateHomeSEO()
-  } catch (error) {
-    // Fallback metadata if website config fails
-    return {
-      title: 'Next Template',
-      description: 'Build amazing applications with our platform. Powerful tools, easy integration, and exceptional performance.',
-    }
-  }
+  // NO FALLBACKS - generateHomeSEO must get real config or throw error
+  return await generateHomeSEO()
 }
 
 export const viewport: Viewport = {
@@ -44,13 +37,8 @@ export default async function RootLayout({
   const activeThemeValue = cookieStore.get('active_theme')?.value;
   const isScaled = activeThemeValue?.endsWith('-scaled');
 
-  // Fetch website configuration for hydration
-  let websiteConfig = null;
-  try {
-    websiteConfig = await getWebsiteConfig();
-  } catch (error) {
-    // Website config will be fetched on client-side if server fetch fails
-  }
+  // Fetch website configuration for hydration - NO FALLBACKS
+  const websiteConfig = await getWebsiteConfig();
 
   return (
     <html lang='en' suppressHydrationWarning>

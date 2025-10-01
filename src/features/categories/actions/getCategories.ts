@@ -1,6 +1,6 @@
 'use server'
 
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { getUsePromptlyService } from '@/lib/use-promptly-service'
 import { getCategoriesClientSchema, CategoryWithCount } from '../schemas'
 
 export async function getCategories(rawParams: unknown): Promise<{
@@ -13,72 +13,34 @@ export async function getCategories(rawParams: unknown): Promise<{
     }
 }> {
     try {
-        const { env } = getRequestContext()
-        const db = env.DB
-        const websiteId = env.WEBSITE_ID
-
-        if (!websiteId) {
-            throw new Error('WEBSITE_ID environment variable is required')
-        }
+        const service = getUsePromptlyService()
 
         // Validate and provide defaults using Zod schema
         const params = getCategoriesClientSchema.parse(rawParams)
         const { filters = {}, pagination = { page: 1, limit: 12 }, sortBy = 'name', sortOrder = 'asc' } = params
         const { page, limit } = pagination
-        const offset = (page - 1) * limit
 
-        // Build WHERE clause
-        let whereClause = 'WHERE c.websiteId = ?'
-        const whereParams: any[] = [websiteId]
+        const result = await service.categories.getCategories({
+            pagination: { page, limit },
+            sort: { field: sortBy, direction: sortOrder as 'asc' | 'desc' },
+            includeStats: true,
+            search: filters.search || undefined
+        })
 
-        if (filters.search) {
-            whereClause += ' AND (c.name LIKE ? OR c.description LIKE ?)'
-            whereParams.push(`%${filters.search}%`, `%${filters.search}%`)
+        if (!result.success) {
+            throw new Error(result.error || 'Failed to fetch categories')
         }
 
-        if (filters.categoryType) {
-            whereClause += ' AND c.categoryType = ?'
-            whereParams.push(filters.categoryType)
-        }
-
-        // Get total count
-        const countQuery = `
-      SELECT COUNT(*) as total 
-      FROM categories c 
-      ${whereClause}
-    `
-        const countResult = await db.prepare(countQuery).bind(...whereParams).first()
-        const total = Number(countResult?.total) || 0
-
-        // Get categories with article counts
-        const query = `
-      SELECT 
-        c.*,
-        COUNT(a.id) as articlesCount
-      FROM categories c
-      LEFT JOIN articles a ON c.id = a.categoryId AND a.websiteId = ? AND a.status = 'published'
-      ${whereClause}
-      GROUP BY c.id
-      ORDER BY c.${sortBy} ${sortOrder.toUpperCase()}
-      LIMIT ? OFFSET ?
-    `
-
-        const result = await db.prepare(query)
-            .bind(websiteId, ...whereParams, limit, offset)
-            .all()
-
-        const categories: CategoryWithCount[] = result.results.map((row: any) => ({
-            ...row,
-            articlesCount: parseInt(row.articlesCount) || 0,
-        }))
+        // Service returns the correct format
+        const categories = result.data as CategoryWithCount[]
 
         return {
             categories,
             pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
+                page: result.meta?.page || page,
+                limit: result.meta?.limit || limit,
+                total: result.meta?.total || 0,
+                totalPages: Math.ceil((result.meta?.total || 0) / limit),
             },
         }
     } catch (error) {

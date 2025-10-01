@@ -5,7 +5,7 @@ A comprehensive service layer for content management with Cloudflare D1 and KV s
 ## Installation & Setup
 
 ```typescript
-import { createUsePromptlyService } from '@/services'
+import { createUsePromptlyService } from '@/services';
 
 // Basic setup with Cloudflare bindings
 const usePromptlyService = createUsePromptlyService({
@@ -21,7 +21,7 @@ const usePromptlyService = createUsePromptlyService({
     enabled: true,
     ttl: 300 // 5 minutes default cache
   }
-})
+});
 ```
 
 ## Usage Examples
@@ -39,21 +39,28 @@ const articles = await usePromptlyService.articles.getArticles({
   pagination: { page: 1, limit: 10 },
   sort: { field: 'publishedAt', direction: 'desc' },
   includeRelations: true
-})
+});
 
 // Get single article by slug
-const article = await usePromptlyService.articles.getArticleBySlug('my-article-slug')
+const article =
+  await usePromptlyService.articles.getArticleBySlug('my-article-slug');
 
 // Search articles
-const searchResults = await usePromptlyService.articles.searchArticles('react hooks', {
-  pagination: { page: 1, limit: 5 }
-})
+const searchResults = await usePromptlyService.articles.searchArticles(
+  'react hooks',
+  {
+    pagination: { page: 1, limit: 5 }
+  }
+);
 
 // Get related articles
-const related = await usePromptlyService.articles.getRelatedArticles('article-id', 3)
+const related = await usePromptlyService.articles.getRelatedArticles(
+  'article-id',
+  3
+);
 
 // Get featured articles
-const featured = await usePromptlyService.articles.getFeaturedArticles(5)
+const featured = await usePromptlyService.articles.getFeaturedArticles(5);
 ```
 
 ### Categories Service
@@ -63,13 +70,14 @@ const featured = await usePromptlyService.articles.getFeaturedArticles(5)
 const categories = await usePromptlyService.categories.getCategories({
   includeStats: true,
   sort: { field: 'name', direction: 'asc' }
-})
+});
 
 // Get category by slug
-const category = await usePromptlyService.categories.getCategoryBySlug('technology')
+const category =
+  await usePromptlyService.categories.getCategoryBySlug('technology');
 
 // Get popular categories
-const popular = await usePromptlyService.categories.getPopularCategories(10)
+const popular = await usePromptlyService.categories.getPopularCategories(10);
 ```
 
 ### Authors Service
@@ -79,16 +87,18 @@ const popular = await usePromptlyService.categories.getPopularCategories(10)
 const authors = await usePromptlyService.authors.getAuthors({
   includeStats: true,
   pagination: { page: 1, limit: 20 }
-})
+});
 
 // Get author by slug
-const author = await usePromptlyService.authors.getAuthorBySlug('john-doe')
+const author = await usePromptlyService.authors.getAuthorBySlug('john-doe');
 
 // Get top authors by article count
-const topAuthors = await usePromptlyService.authors.getTopAuthors(10)
+const topAuthors = await usePromptlyService.authors.getTopAuthors(10);
 
 // Parse social links
-const socialLinks = usePromptlyService.authors.parseSocialLinks(author.data?.socialLinks)
+const socialLinks = usePromptlyService.authors.parseSocialLinks(
+  author.data?.socialLinks
+);
 ```
 
 ### Pages Service
@@ -98,29 +108,30 @@ const socialLinks = usePromptlyService.authors.parseSocialLinks(author.data?.soc
 const pages = await usePromptlyService.pages.getPages({
   status: 'published',
   includeContent: true
-})
+});
 
 // Get page by slug
-const page = await usePromptlyService.pages.getPageBySlug('about-us')
+const page = await usePromptlyService.pages.getPageBySlug('about-us');
 
 // Get sitemap pages
-const sitemapPages = await usePromptlyService.pages.getSitemapPages()
+const sitemapPages = await usePromptlyService.pages.getSitemapPages();
 ```
 
 ### Website Configuration Service
 
 ```typescript
 // Get complete website config
-const config = await usePromptlyService.websiteConfig.getWebsiteConfig()
+const config = await usePromptlyService.websiteConfig.getWebsiteConfig();
 
 // Get specific config sections
-const general = await usePromptlyService.websiteConfig.getGeneralConfig()
-const social = await usePromptlyService.websiteConfig.getSocialConfig()
-const seoDefaults = await usePromptlyService.websiteConfig.getSeoConfig()
-const features = await usePromptlyService.websiteConfig.getFeaturesConfig()
+const general = await usePromptlyService.websiteConfig.getGeneralConfig();
+const social = await usePromptlyService.websiteConfig.getSocialConfig();
+const seoDefaults = await usePromptlyService.websiteConfig.getSeoConfig();
+const features = await usePromptlyService.websiteConfig.getFeaturesConfig();
 
 // Check if feature is enabled
-const isBlogEnabled = await usePromptlyService.websiteConfig.isFeatureEnabled('blog')
+const isBlogEnabled =
+  await usePromptlyService.websiteConfig.isFeatureEnabled('blog');
 
 // Update configuration
 await usePromptlyService.websiteConfig.updateWebsiteConfig({
@@ -132,60 +143,66 @@ await usePromptlyService.websiteConfig.updateWebsiteConfig({
     blog: true,
     newsletter: false
   }
-})
+});
 ```
 
 ### SEO Service
 
 ```typescript
 // Generate article SEO metadata
-const articleSEO = await usePromptlyService.seo.generateArticleSEO('article-id')
+const articleSEO =
+  await usePromptlyService.seo.generateArticleSEO('article-id');
 
 // Generate page SEO metadata
-const pageSEO = await usePromptlyService.seo.generatePageSEO('page-id')
+const pageSEO = await usePromptlyService.seo.generatePageSEO('page-id');
 
 // Generate sitemap data
-const sitemapData = await usePromptlyService.seo.generateSitemapData()
+const sitemapData = await usePromptlyService.seo.generateSitemapData();
 
 // Validate SEO metadata
 const validation = usePromptlyService.seo.validateSEO({
   title: 'My Page Title',
   description: 'My page description',
   keywords: ['react', 'typescript']
-})
+});
 
-console.log('SEO Validation:', validation.isValid, validation.warnings, validation.errors)
+console.log(
+  'SEO Validation:',
+  validation.isValid,
+  validation.warnings,
+  validation.errors
+);
 ```
 
 ### Cache Management
 
 ```typescript
 // Manual cache operations
-await usePromptlyService.setInKV('custom-key', { data: 'value' }, 300)
-const cached = await usePromptlyService.getFromKV('custom-key')
-await usePromptlyService.deleteFromKV('custom-key')
+await usePromptlyService.setInKV('custom-key', { data: 'value' }, 300);
+const cached = await usePromptlyService.getFromKV('custom-key');
+await usePromptlyService.deleteFromKV('custom-key');
 
 // Cache with fetcher function
 const result = await usePromptlyService.getOrSetCache(
   'expensive-operation',
   async () => {
     // Expensive operation
-    return await performExpensiveOperation()
+    return await performExpensiveOperation();
   },
   600 // 10 minute cache
-)
+);
 
 // Invalidate specific caches
-await usePromptlyService.articles.invalidateArticleCache('article-slug')
-await usePromptlyService.categories.invalidateCategoryCache()
-await usePromptlyService.websiteConfig.invalidateConfigCache()
+await usePromptlyService.articles.invalidateArticleCache('article-slug');
+await usePromptlyService.categories.invalidateCategoryCache();
+await usePromptlyService.websiteConfig.invalidateConfigCache();
 ```
 
 ### Health Check
 
 ```typescript
-const health = await usePromptlyService.healthCheck()
-console.log('Service Health:', health.data?.status, health.data?.services)
+const health = await usePromptlyService.healthCheck();
+console.log('Service Health:', health.data?.status, health.data?.services);
 ```
 
 ## Advanced Filtering Examples
@@ -207,22 +224,22 @@ const complexQuery = await usePromptlyService.articles.getArticles({
   pagination: { page: 1, limit: 20 },
   sort: { field: 'publishedAt', direction: 'desc' },
   includeRelations: true
-})
+});
 ```
 
 ### Error Handling
 
 ```typescript
-const result = await usePromptlyService.articles.getArticles()
+const result = await usePromptlyService.articles.getArticles();
 
 if (!result.success) {
-  console.error('Error:', result.error)
-  return
+  console.error('Error:', result.error);
+  return;
 }
 
 // Safe to use result.data
-const articles = result.data
-console.log(`Found ${result.meta?.total} articles`)
+const articles = result.data;
+console.log(`Found ${result.meta?.total} articles`);
 ```
 
 ## Integration with Next.js
@@ -231,19 +248,19 @@ console.log(`Found ${result.meta?.total} articles`)
 
 ```typescript
 // app/actions/articles.ts
-import { createUsePromptlyService } from '@/services'
+import { createUsePromptlyService } from '@/services';
 
 export async function getPublishedArticles() {
   const service = createUsePromptlyService({
     websiteId: process.env.WEBSITE_ID!,
     d1: { binding: env.DB },
     kv: { binding: env.CACHE }
-  })
+  });
 
   return await service.articles.getArticles({
     filters: { status: 'published' },
     includeRelations: true
-  })
+  });
 }
 ```
 
@@ -251,32 +268,32 @@ export async function getPublishedArticles() {
 
 ```typescript
 // app/api/articles/route.ts
-import { NextRequest, NextResponse } from 'next/server'
-import { createUsePromptlyService } from '@/services'
+import { NextRequest, NextResponse } from 'next/server';
+import { createUsePromptlyService } from '@/services';
 
 export async function GET(request: NextRequest) {
   const service = createUsePromptlyService({
     websiteId: 'your-website-id',
-    d1: { binding: process.env.DATABASE_URL },
-  })
+    d1: { binding: process.env.DATABASE_URL }
+  });
 
-  const { searchParams } = new URL(request.url)
-  const page = parseInt(searchParams.get('page') || '1')
-  const category = searchParams.get('category')
+  const { searchParams } = new URL(request.url);
+  const page = parseInt(searchParams.get('page') || '1');
+  const category = searchParams.get('category');
 
   const result = await service.articles.getArticles({
     filters: category ? { categorySlug: category } : {},
     pagination: { page, limit: 10 }
-  })
+  });
 
   if (!result.success) {
-    return NextResponse.json({ error: result.error }, { status: 500 })
+    return NextResponse.json({ error: result.error }, { status: 500 });
   }
 
   return NextResponse.json({
     articles: result.data,
     meta: result.meta
-  })
+  });
 }
 ```
 
@@ -290,16 +307,16 @@ const config = {
     cache: { enabled: false }
   },
   production: {
-    websiteId: 'prod-website', 
+    websiteId: 'prod-website',
     cache: { enabled: true, ttl: 600 }
   }
-}
+};
 
 const service = createUsePromptlyService({
   ...config[process.env.NODE_ENV as keyof typeof config],
   d1: { binding: env.DB },
   kv: { binding: env.CACHE }
-})
+});
 ```
 
 This service provides a clean, type-safe interface for all your content management needs while supporting caching, filtering, and Cloudflare-native technologies!

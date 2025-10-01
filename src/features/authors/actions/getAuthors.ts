@@ -1,7 +1,8 @@
 'use server'
 
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { getUsePromptlyService } from '@/lib/use-promptly-service'
 import { getAuthorsClientSchema, AuthorWithCount } from '../schemas'
+import type { AuthorWithStats } from '@/services/types'
 
 export async function getAuthors(rawParams: unknown): Promise<{
     authors: AuthorWithCount[]
@@ -13,66 +14,46 @@ export async function getAuthors(rawParams: unknown): Promise<{
     }
 }> {
     try {
-        const { env } = getRequestContext()
-        const db = env.DB
-        const websiteId = env.WEBSITE_ID
-
-        if (!websiteId) {
-            throw new Error('WEBSITE_ID environment variable is required')
-        }
+        const service = getUsePromptlyService()
 
         // Validate and provide defaults using Zod schema
         const params = getAuthorsClientSchema.parse(rawParams)
         const { page = 1, limit = 12, search } = params
-        const offset = (page - 1) * limit
 
-        // Build WHERE clause
-        let whereClause = 'WHERE a.websiteId = ?'
-        const whereParams: any[] = [websiteId]
+        const result = await service.authors.getAuthors({
+            pagination: { page, limit },
+            sort: { field: 'name', direction: 'asc' },
+            includeStats: true,
+            search: search || undefined
+        })
 
-        if (search) {
-            whereClause += ' AND (a.name LIKE ? OR a.bio LIKE ?)'
-            whereParams.push(`%${search}%`, `%${search}%`)
+        if (!result.success) {
+            throw new Error(result.error || 'Failed to fetch authors')
         }
 
-        // Get total count
-        const countQuery = `
-      SELECT COUNT(*) as total 
-      FROM authors a 
-      ${whereClause}
-    `
-        const countResult = await db.prepare(countQuery).bind(...whereParams).first()
-        const total = Number(countResult?.total) || 0
-
-        // Get authors with article counts
-        const query = `
-      SELECT 
-        a.*,
-        COUNT(ar.id) as articlesCount
-      FROM authors a
-      LEFT JOIN articles ar ON a.id = ar.authorId AND ar.websiteId = ? AND ar.status = 'published'
-      ${whereClause}
-      GROUP BY a.id
-      ORDER BY a.name ASC
-      LIMIT ? OFFSET ?
-    `
-
-        const result = await db.prepare(query)
-            .bind(websiteId, ...whereParams, limit, offset)
-            .all()
-
-        const authors: AuthorWithCount[] = result.results.map((row: any) => ({
-            ...row,
-            articlesCount: parseInt(row.articlesCount) || 0,
-        }))
+        // Map service AuthorWithStats to action AuthorWithCount
+        const authors = result.data.map((author: AuthorWithStats) => ({
+            id: author.id,
+            name: author.name,
+            slug: author.slug,
+            email: author.email,
+            bio: author.bio,
+            avatar: author.avatar,
+            social: author.socialLinks,
+            websiteId: service.getConfig().websiteId,
+            createdBy: '', // Not available in service data
+            createdAt: author.createdAt,
+            updatedAt: author.updatedAt,
+            articlesCount: author.articlesCount || 0
+        })) as AuthorWithCount[]
 
         return {
             authors,
             pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
+                page: result.meta?.page || page,
+                limit: result.meta?.limit || limit,
+                total: result.meta?.total || 0,
+                totalPages: Math.ceil((result.meta?.total || 0) / limit),
             },
         }
     } catch (error) {

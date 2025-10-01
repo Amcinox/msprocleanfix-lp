@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { getWebsiteConfig } from '@/features/website/actions'
-import type { WebsiteConfig } from '@/features/website/schemas'
 import { Paths } from '@/routes/paths'
 
 export interface SEOConfig {
@@ -42,26 +41,18 @@ async function getBaseUrlFromHeaders(): Promise<string> {
     return window.location.origin
 }
 
-const DEFAULT_CONFIG = {
-    siteName: 'Next Template',
-    locale: 'en_US',
-    type: 'website' as const,
-    twitterCard: 'summary_large_image' as const,
-}
-
 export async function generateSEO(config: SEOConfig): Promise<Metadata> {
     const baseUrl = await getBaseUrlFromHeaders()
     const fullUrl = config.url ? `${baseUrl}${config.url}` : baseUrl
 
-    // Try to get website config, fallback to defaults if not available
-    let websiteConfig: WebsiteConfig | null = null
-    try {
-        websiteConfig = await getWebsiteConfig()
-    } catch {
-        // Fallback to defaults if website config is not available
+    // Get website config - NO FALLBACKS, service must provide real data
+    const websiteConfig = await getWebsiteConfig()
+    
+    if (!websiteConfig?.general?.name) {
+        throw new Error('Website configuration is incomplete - missing general.name')
     }
 
-    const siteName = config.siteName || websiteConfig?.general?.name || DEFAULT_CONFIG.siteName
+    const siteName = config.siteName || websiteConfig.general.name
 
     return {
         title: config.title,
@@ -70,10 +61,10 @@ export async function generateSEO(config: SEOConfig): Promise<Metadata> {
         openGraph: {
             title: config.title,
             description: config.description,
-            type: config.type || DEFAULT_CONFIG.type,
+            type: config.type || 'website',
             url: fullUrl,
             siteName,
-            locale: config.locale || DEFAULT_CONFIG.locale,
+            locale: config.locale || 'en_US',
             images: config.images || [],
             ...(config.type === 'article' && {
                 publishedTime: config.publishedTime,
@@ -152,12 +143,32 @@ export async function generateArticleSEO(article: {
     updatedAt?: string | null
     readingTime?: number | null
     tags?: string | null
+    seo?: {
+        id: string
+        metaTitle?: string | null
+        metaDescription?: string | null
+        ogImage?: string | null
+        ogTitle?: string | null
+        ogDescription?: string | null
+        twitterCard?: string | null
+        twitterSite?: string | null
+        twitterCreator?: string | null
+        twitterImage?: string | null
+        canonicalUrl?: string | null
+        noIndex?: boolean
+        noFollow?: boolean
+        schema?: string | null
+        customMeta?: string | null
+    } | null
 }): Promise<Metadata> {
-    const description = article.excerpt
-        ? `${article.excerpt.slice(0, 155)}${article.excerpt.length > 155 ? '...' : ''}`
-        : article.content
-            ? `${article.content.replace(/<[^>]*>/g, '').slice(0, 155)}${article.content.length > 155 ? '...' : ''}`
-            : `Read this insightful article: ${article.title}`
+    // Use SEO data if available, otherwise fallback to article data
+    const title = article.seo?.metaTitle || article.title
+    const description = article.seo?.metaDescription ||
+        (article.excerpt
+            ? `${article.excerpt.slice(0, 155)}${article.excerpt.length > 155 ? '...' : ''}`
+            : article.content
+                ? `${article.content.replace(/<[^>]*>/g, '').slice(0, 155)}${article.content.length > 155 ? '...' : ''}`
+                : `Read this insightful article: ${article.title}`)
 
     const keywords = [
         article.title.toLowerCase().split(' '),
@@ -179,24 +190,72 @@ export async function generateArticleSEO(article: {
         // Invalid JSON tags
     }
 
-    return await generateSEO({
-        title: article.title,
+    // Determine the best image to use for social sharing
+    const socialImage = article.seo?.ogImage || article.coverImage
+    const twitterImage = article.seo?.twitterImage || socialImage
+
+    const seoConfig: SEOConfig = {
+        title,
         description,
         type: 'article',
         url: Paths.articles.detail(article.slug),
         keywords,
-        images: article.coverImage ? [
+        images: socialImage ? [
             {
-                url: article.coverImage,
+                url: socialImage,
                 width: 1200,
                 height: 630,
-                alt: article.title,
+                alt: article.seo?.ogTitle || title,
             }
         ] : [],
         author: article.author?.name,
         publishedTime: article.publishedAt || undefined,
         modifiedTime: article.updatedAt || undefined,
-    })
+    }
+
+    const metadata = await generateSEO(seoConfig)
+
+    // Apply SEO-specific overrides if SEO data exists
+    if (article.seo) {
+        return {
+            ...metadata,
+            openGraph: {
+                ...metadata.openGraph,
+                title: article.seo.ogTitle || metadata.openGraph?.title,
+                description: article.seo.ogDescription || metadata.openGraph?.description,
+                images: article.seo.ogImage ? [
+                    {
+                        url: article.seo.ogImage,
+                        width: 1200,
+                        height: 630,
+                        alt: article.seo.ogTitle || title,
+                    }
+                ] : metadata.openGraph?.images,
+            },
+            twitter: {
+                ...metadata.twitter,
+                ...(article.seo.twitterSite ? { site: article.seo.twitterSite } : {}),
+                ...(article.seo.twitterCreator ? { creator: article.seo.twitterCreator } : {}),
+                ...(twitterImage ? { images: [twitterImage] } : {}),
+            },
+            robots: {
+                index: !article.seo.noIndex,
+                follow: !article.seo.noFollow,
+            },
+            alternates: {
+                canonical: article.seo.canonicalUrl || metadata.alternates?.canonical,
+            },
+            other: {
+                ...metadata.other,
+                // Add structured data if available
+                ...(article.seo.schema ? { 'structured-data': article.seo.schema } : {}),
+                // Add custom meta if available
+                ...(article.seo.customMeta ? JSON.parse(article.seo.customMeta) : {}),
+            }
+        }
+    }
+
+    return metadata
 }
 
 export async function generateArticlesListSEO(): Promise<Metadata> {
@@ -288,17 +347,16 @@ export async function generateAuthorsListSEO(): Promise<Metadata> {
 }
 
 export async function generateHomeSEO(): Promise<Metadata> {
-    // Try to get website config, fallback to defaults if not available
-    let websiteConfig: WebsiteConfig | null = null
-    try {
-        websiteConfig = await getWebsiteConfig()
-    } catch {
-        // Fallback to defaults if website config is not available
+    // Get website config - NO FALLBACKS, service must provide real data
+    const websiteConfig = await getWebsiteConfig()
+    
+    if (!websiteConfig?.general?.name || !websiteConfig?.general?.description) {
+        throw new Error('Website configuration is incomplete - missing general.name or general.description')
     }
 
-    const title = websiteConfig?.general?.name || 'Next Template'
-    const description = websiteConfig?.general?.description || 'Build amazing applications with our platform. Powerful tools, easy integration, and exceptional performance.'
-    const logoImageUrl = websiteConfig?.general?.logo?.imageUrl
+    const title = websiteConfig.general.name
+    const description = websiteConfig.general.description
+    const logoImageUrl = websiteConfig.general.logo?.imageUrl
 
     return await generateSEO({
         title,
@@ -332,15 +390,21 @@ export async function generatePageSEO(page: {
     slug: string
     updatedAt?: string | null
     seo?: {
+        id: string
         metaTitle?: string | null
         metaDescription?: string | null
-        keywords?: string | null
         ogImage?: string | null
         ogTitle?: string | null
         ogDescription?: string | null
+        twitterCard?: string | null
+        twitterSite?: string | null
+        twitterCreator?: string | null
+        twitterImage?: string | null
         canonicalUrl?: string | null
         noIndex?: boolean
         noFollow?: boolean
+        schema?: string | null
+        customMeta?: string | null
     } | null
 }): Promise<Metadata> {
     // Use SEO data if available, otherwise fallback to page data
@@ -349,23 +413,16 @@ export async function generatePageSEO(page: {
         page.excerpt ||
         (page.content ? `${page.content.replace(/<[^>]*>/g, '').slice(0, 155)}${page.content.length > 155 ? '...' : ''}` : `Read more about ${page.title}`)
 
-    // Parse keywords if available
+    // Parse keywords from page title and content
     let keywords: string[] = [
         page.title.toLowerCase().split(' '),
         'page',
         'content'
     ].flat().filter(Boolean)
 
-    try {
-        if (page.seo?.keywords) {
-            const seoKeywords = JSON.parse(page.seo.keywords)
-            if (Array.isArray(seoKeywords)) {
-                keywords.push(...seoKeywords)
-            }
-        }
-    } catch {
-        // Invalid JSON keywords
-    }
+    // Determine the best image to use for social sharing
+    const socialImage = page.seo?.ogImage
+    const twitterImage = page.seo?.twitterImage || socialImage
 
     const seoConfig: SEOConfig = {
         title,
@@ -377,10 +434,10 @@ export async function generatePageSEO(page: {
     }
 
     // Add OG image if available
-    if (page.seo?.ogImage) {
+    if (socialImage) {
         seoConfig.images = [
             {
-                url: page.seo.ogImage,
+                url: socialImage,
                 width: 1200,
                 height: 630,
                 alt: page.seo?.ogTitle || title,
@@ -390,7 +447,7 @@ export async function generatePageSEO(page: {
 
     const metadata = await generateSEO(seoConfig)
 
-    // Apply SEO-specific overrides
+    // Apply SEO-specific overrides if SEO data exists
     if (page.seo) {
         return {
             ...metadata,
@@ -398,6 +455,20 @@ export async function generatePageSEO(page: {
                 ...metadata.openGraph,
                 title: page.seo.ogTitle || metadata.openGraph?.title,
                 description: page.seo.ogDescription || metadata.openGraph?.description,
+                images: page.seo.ogImage ? [
+                    {
+                        url: page.seo.ogImage,
+                        width: 1200,
+                        height: 630,
+                        alt: page.seo.ogTitle || title,
+                    }
+                ] : metadata.openGraph?.images,
+            },
+            twitter: {
+                ...metadata.twitter,
+                ...(page.seo.twitterSite ? { site: page.seo.twitterSite } : {}),
+                ...(page.seo.twitterCreator ? { creator: page.seo.twitterCreator } : {}),
+                ...(twitterImage ? { images: [twitterImage] } : {}),
             },
             robots: {
                 index: !page.seo.noIndex,
@@ -405,6 +476,13 @@ export async function generatePageSEO(page: {
             },
             alternates: {
                 canonical: page.seo.canonicalUrl || metadata.alternates?.canonical,
+            },
+            other: {
+                ...metadata.other,
+                // Add structured data if available
+                ...(page.seo.schema ? { 'structured-data': page.seo.schema } : {}),
+                // Add custom meta if available
+                ...(page.seo.customMeta ? JSON.parse(page.seo.customMeta) : {}),
             }
         }
     }
@@ -412,18 +490,20 @@ export async function generatePageSEO(page: {
     return metadata
 }
 
-export async function generateStructuredData(type: 'Person' | 'CollectionPage' | 'WebPage', data: any) {
+export async function generateStructuredData(
+    type: 'Person' | 'CollectionPage' | 'WebPage' | 'Article',
+    data: any
+) {
     const baseUrl = await getBaseUrlFromHeaders()
 
-    // Try to get website config, fallback to defaults if not available
-    let websiteConfig: WebsiteConfig | null = null
-    try {
-        websiteConfig = await getWebsiteConfig()
-    } catch {
-        // Fallback to defaults if website config is not available
+    // Get website config - NO FALLBACKS, service must provide real data
+    const websiteConfig = await getWebsiteConfig()
+    
+    if (!websiteConfig?.general?.name) {
+        throw new Error('Website configuration is incomplete - missing general.name')
     }
 
-    const siteName = websiteConfig?.general?.name || DEFAULT_CONFIG.siteName
+    const siteName = websiteConfig.general.name
 
     if (type === 'Person') {
         const { author, slug, socialLinks = {} } = data
@@ -479,13 +559,100 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage' |
         }
     }
 
+    if (type === 'Article') {
+        const { article } = data
+
+        // Use SEO data if available for structured data
+        const structuredData: any = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": article.seo?.metaTitle || article.title,
+            "description": article.seo?.metaDescription || article.excerpt || `Read this insightful article: ${article.title}`,
+            "url": `${baseUrl}${Paths.articles.detail(article.slug)}`,
+            "datePublished": article.publishedAt,
+            "dateModified": article.updatedAt,
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": `${baseUrl}${Paths.articles.detail(article.slug)}`
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": siteName,
+                "url": baseUrl
+            },
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": siteName,
+                "url": baseUrl
+            }
+        }
+
+        // Add author information if available
+        if (article.author) {
+            structuredData.author = {
+                "@type": "Person",
+                "name": article.author.name,
+                "url": `${baseUrl}${Paths.authors.detail(article.author.slug)}`,
+                ...(article.author.avatar ? { "image": article.author.avatar } : {}),
+                ...(article.author.bio ? { "description": article.author.bio } : {})
+            }
+        }
+
+        // Add category information if available
+        if (article.category) {
+            structuredData.articleSection = article.category.name
+            structuredData.about = {
+                "@type": "Thing",
+                "name": article.category.name,
+                ...(article.category.description ? { "description": article.category.description } : {})
+            }
+        }
+
+        // Add image from SEO data or cover image
+        const imageUrl = article.seo?.ogImage || article.coverImage
+        if (imageUrl) {
+            structuredData.image = {
+                "@type": "ImageObject",
+                "url": imageUrl,
+                "width": 1200,
+                "height": 630
+            }
+        }
+
+        // Add keywords if available from tags
+        if (article.tags) {
+            try {
+                const parsedTags = JSON.parse(article.tags)
+                if (Array.isArray(parsedTags) && parsedTags.length > 0) {
+                    structuredData.keywords = parsedTags
+                }
+            } catch {
+                // Invalid JSON tags
+            }
+        }
+
+        // Use custom schema from SEO table if available
+        if (article.seo?.schema) {
+            try {
+                const customSchema = JSON.parse(article.seo.schema)
+                // Merge custom schema with generated schema, giving priority to custom
+                return { ...structuredData, ...customSchema }
+            } catch {
+                // Invalid JSON schema, fall back to generated
+            }
+        }
+
+        return structuredData
+    }
+
     if (type === 'WebPage') {
         const { page } = data
-        return {
+
+        const structuredData: any = {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            "name": page.title,
-            "description": page.excerpt || page.seo?.metaDescription || `Learn more about ${page.title}`,
+            "name": page.seo?.metaTitle || page.title,
+            "description": page.seo?.metaDescription || page.excerpt || `Learn more about ${page.title}`,
             "url": `${baseUrl}${Paths.page(page.slug)}`,
             "dateModified": page.updatedAt,
             "isPartOf": {
@@ -495,8 +662,8 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage' |
             },
             "mainEntity": {
                 "@type": "Article",
-                "headline": page.title,
-                "description": page.excerpt || page.seo?.metaDescription || `Learn more about ${page.title}`,
+                "headline": page.seo?.metaTitle || page.title,
+                "description": page.seo?.metaDescription || page.excerpt || `Learn more about ${page.title}`,
                 "dateModified": page.updatedAt,
                 "author": {
                     "@type": "Organization",
@@ -504,6 +671,29 @@ export async function generateStructuredData(type: 'Person' | 'CollectionPage' |
                 }
             }
         }
+
+        // Add image from SEO data
+        if (page.seo?.ogImage) {
+            structuredData.image = {
+                "@type": "ImageObject",
+                "url": page.seo.ogImage,
+                "width": 1200,
+                "height": 630
+            }
+        }
+
+        // Use custom schema from SEO table if available
+        if (page.seo?.schema) {
+            try {
+                const customSchema = JSON.parse(page.seo.schema)
+                // Merge custom schema with generated schema, giving priority to custom
+                return { ...structuredData, ...customSchema }
+            } catch {
+                // Invalid JSON schema, fall back to generated
+            }
+        }
+
+        return structuredData
     }
 
     return {}

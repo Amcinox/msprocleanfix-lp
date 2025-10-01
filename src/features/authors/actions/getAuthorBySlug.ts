@@ -1,44 +1,37 @@
 'use server'
 
-import { getRequestContext } from '@cloudflare/next-on-pages'
-import { z } from 'zod'
+import { getUsePromptlyService } from '@/lib/use-promptly-service'
 import { AuthorWithCount } from '../schemas'
-
-const getAuthorBySlugSchema = z.string().min(1, 'Slug is required')
+import type { AuthorWithStats } from '@/services/types'
 
 export async function getAuthorBySlug(rawSlug: unknown): Promise<AuthorWithCount | null> {
     try {
-        const { env } = getRequestContext()
-        const db = env.DB
-        const websiteId = env.WEBSITE_ID
+        const service = getUsePromptlyService()
 
-        if (!websiteId) {
-            throw new Error('WEBSITE_ID environment variable is required')
+        // Service handles validation and returns typed data directly or throws error
+        const author = await service.authors.getAuthorBySlug(rawSlug)
+
+        if (!author) {
+            return null
         }
 
-        // Validate slug parameter
-        const slug = getAuthorBySlugSchema.parse(rawSlug)
-
-        const query = `
-      SELECT 
-        a.*,
-        COUNT(ar.id) as articlesCount
-      FROM authors a
-      LEFT JOIN articles ar ON a.id = ar.authorId AND ar.websiteId = ? AND ar.status = 'published'
-      WHERE a.slug = ? AND a.websiteId = ?
-      GROUP BY a.id
-    `
-
-        const result = await db.prepare(query)
-            .bind(websiteId, slug, websiteId)
-            .first()
-
-        if (!result) return null
-
+        // Map service AuthorWithStats to action AuthorWithCount
+        const authorWithStats: AuthorWithStats = author
         return {
-            ...result,
-            articlesCount: parseInt(String(result.articlesCount)) || 0,
+            id: authorWithStats.id,
+            name: authorWithStats.name,
+            slug: authorWithStats.slug,
+            email: authorWithStats.email,
+            bio: authorWithStats.bio,
+            avatar: authorWithStats.avatar,
+            social: authorWithStats.socialLinks,
+            websiteId: service.getConfig().websiteId,
+            createdBy: '', // Not available in service data
+            createdAt: authorWithStats.createdAt,
+            updatedAt: authorWithStats.updatedAt,
+            articlesCount: authorWithStats.articlesCount || 0
         } as AuthorWithCount
+
     } catch (error) {
         throw error
     }

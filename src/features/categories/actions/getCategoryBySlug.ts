@@ -1,44 +1,27 @@
 'use server'
 
-import { getRequestContext } from '@cloudflare/next-on-pages'
-import { z } from 'zod'
+import { getUsePromptlyService } from '@/lib/use-promptly-service'
 import { CategoryWithCount } from '../schemas'
-
-const getCategoryBySlugSchema = z.string().min(1, 'Slug is required')
 
 export async function getCategoryBySlug(rawSlug: unknown): Promise<CategoryWithCount | null> {
     try {
-        const { env } = getRequestContext()
-        const db = env.DB
-        const websiteId = env.WEBSITE_ID
+        const service = getUsePromptlyService()
 
-        if (!websiteId) {
-            throw new Error('WEBSITE_ID environment variable is required')
+        // Service handles validation
+        const slug = String(rawSlug)
+        if (!slug) {
+            throw new Error('Slug is required')
         }
 
-        // Validate slug parameter
-        const slug = getCategoryBySlugSchema.parse(rawSlug)
+        const result = await service.categories.getCategoryBySlug(slug)
 
-        const query = `
-      SELECT 
-        c.*,
-        COUNT(a.id) as articlesCount
-      FROM categories c
-      LEFT JOIN articles a ON c.id = a.categoryId AND a.websiteId = ? AND a.status = 'published'
-      WHERE c.slug = ? AND c.websiteId = ?
-      GROUP BY c.id
-    `
+        if (!result.success || !result.data) {
+            return null
+        }
 
-        const result = await db.prepare(query)
-            .bind(websiteId, slug, websiteId)
-            .first()
+        // Service returns the correct format
+        return result.data as CategoryWithCount
 
-        if (!result) return null
-
-        return {
-            ...result,
-            articlesCount: parseInt(String(result.articlesCount)) || 0,
-        } as CategoryWithCount
     } catch (error) {
         throw error
     }
