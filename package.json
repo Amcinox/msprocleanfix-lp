@@ -32,7 +32,7 @@
     "seed:mock": "NODE_ENV=development INJECT_MOCK=true bun scripts/setup/seed.js",
     "db:inject-mock": "echo '🔄 Injecting mock data into local D1...' && npm run seed:mock && echo '✅ Mock data injected successfully!'",
     "sync": "npm run db:sync && npm run kv:sync && echo '🎉 Full sync completed! Database and KV are now up to date.'",
-    "validate-config": "node scripts/validate-config.mjs",
+    "validate-config": "tsx scripts/validate-config.mjs",
     "commit": "git-cz",
     "release": "semantic-release",
     "release:dry": "semantic-release --dry-run"

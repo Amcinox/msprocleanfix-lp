@@ -196,22 +196,52 @@ async function validateConfig() {
         const configSections = Object.keys(validatedConfig.configSchema.properties || {});
         console.log(`  ✅ Config Schema sections: ${configSections.join(', ')}`);
 
-        // Check required defaultJsonConfig sections
-        const requiredSections = ['general', 'theme', 'navigation', 'socialMedia', 'seo', 'contact'];
-        const missingSections = requiredSections.filter(section =>
-            !validatedConfig.defaultJsonConfig[section]
-        );
-
-        if (missingSections.length > 0) {
-            console.log(`  ⚠️  Missing defaultJsonConfig sections: ${missingSections.join(', ')}`);
-        } else {
-            console.log('  ✅ All required defaultJsonConfig sections present');
-        }
-
-        console.log('\n🎉 Config validation completed successfully!');
-        console.log('Your template configuration follows the expected SaaS schema.');
-
-        return true;
+    // Check required defaultJsonConfig sections
+    const requiredSections = ['general', 'theme', 'navigation', 'socialMedia', 'seo', 'contact'];
+    const missingSections = requiredSections.filter(section => 
+      !validatedConfig.defaultJsonConfig[section]
+    );
+    
+    if (missingSections.length > 0) {
+      console.log(`  ⚠️  Missing defaultJsonConfig sections: ${missingSections.join(', ')}`);
+    } else {
+      console.log('  ✅ All required defaultJsonConfig sections present');
+    }
+    
+    // Validate specific data quality
+    console.log('\n🔬 Data Quality Checks:');
+    
+    // Check if at least one articleType is default
+    const hasDefaultArticleType = validatedConfig.articleTypes.some(art => art.isDefault);
+    console.log(`  ${hasDefaultArticleType ? '✅' : '⚠️ '} Default article type: ${hasDefaultArticleType ? 'Found' : 'Missing - at least one should be default'}`);
+    
+    // Check email format in defaultJsonConfig
+    const contactEmail = validatedConfig.defaultJsonConfig.contact?.email;
+    if (contactEmail) {
+      console.log(`  ✅ Contact email: ${contactEmail}`);
+    }
+    
+    // Check theme colors format
+    const themeColors = ['primary', 'secondary', 'accent'];
+    const invalidColors = themeColors.filter(color => {
+      const colorValue = validatedConfig.defaultJsonConfig.theme[color];
+      return !colorValue || !colorValue.match(/^#[0-9A-Fa-f]{6}$/);
+    });
+    
+    if (invalidColors.length > 0) {
+      console.log(`  ⚠️  Invalid color format: ${invalidColors.join(', ')} (should be hex format #RRGGBB)`);
+    } else {
+      console.log('  ✅ Theme colors: All in valid hex format');
+    }
+    
+    console.log('\n🎉 Config validation completed successfully!');
+    console.log('Your template configuration follows the expected SaaS schema.');
+    console.log('\n📋 Summary:');
+    console.log(`  • Template: ${validatedConfig.name} v${validatedConfig.version}`);
+    console.log(`  • Category: ${validatedConfig.category}`);
+    console.log(`  • Ad configurations: ${validatedConfig.adsConfig.adTypes.length} types`);
+    console.log(`  • Content types: ${validatedConfig.categoryTypes.length} categories, ${validatedConfig.articleTypes.length} articles`);
+    console.log(`  • Schema sections: ${Object.keys(validatedConfig.configSchema.properties || {}).length}`);        return true;
 
     } catch (error) {
         console.error('❌ Config validation failed:');
