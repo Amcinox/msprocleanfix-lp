@@ -1,7 +1,15 @@
 {
-  "name": "next",
+  "name": "@use-promptly/proserve-template",
   "version": "1.0.0",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Use-Promptly/proserve-tempate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Use-Promptly/proserve-tempate/issues"
+  },
+  "homepage": "https://github.com/Use-Promptly/proserve-tempate#readme",
   "scripts": {
     "dev": "next dev --turbopack --port 3001",
     "dev:cf": "wrangler pages dev --port 3001",
@@ -21,8 +29,18 @@
     "kv:sync": "node -e \"const { execSync } = require('child_process'); const keys = JSON.parse(execSync('npx wrangler kv key list --namespace-id=ba5a30ae802146aaaf33d7fac9e850f0 --remote', {encoding: 'utf8'})); const kvData = []; for (const key of keys) { try { const value = execSync('npx wrangler kv key get \\'' + key.name + '\\' --namespace-id=ba5a30ae802146aaaf33d7fac9e850f0 --remote', {encoding: 'utf8'}).trim(); kvData.push({key: key.name, value: value, metadata: key.metadata}); } catch(e) { console.warn('Failed to get key:', key.name); } } require('fs').writeFileSync('./temp-kv-data.json', JSON.stringify(kvData, null, 2)); console.log('Downloaded', kvData.length, 'KV pairs');\" && npx wrangler kv bulk put ./temp-kv-data.json --namespace-id=ba5a30ae802146aaaf33d7fac9e850f0 && rm ./temp-kv-data.json && echo '✅ KV synced successfully!'",
     "seed": "bun scripts/setup/seed.js",
     "seed:dev": "NODE_ENV=development bun scripts/setup/seed.js",
+    "seed:mock": "NODE_ENV=development INJECT_MOCK=true bun scripts/setup/seed.js",
+    "db:inject-mock": "echo '🔄 Injecting mock data into local D1...' && npm run seed:mock && echo '✅ Mock data injected successfully!'",
     "sync": "npm run db:sync && npm run kv:sync && echo '🎉 Full sync completed! Database and KV are now up to date.'",
-    "validate-config": "node scripts/validate-config.mjs"
+    "validate-config": "node scripts/validate-config.mjs",
+    "commit": "git-cz",
+    "release": "semantic-release",
+    "release:dry": "semantic-release --dry-run"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
   },
   "lint-staged": {
     "**/*.{js,jsx,tsx,ts,css,less,scss,sass}": [
@@ -100,36 +118,41 @@
     "tailwind-merge": "^3.0.2",
     "tailwindcss": "^4.0.0",
     "tailwindcss-animate": "^1.0.7",
-    "tsx": "^4.20.6",
-    "typescript": "^5.7.2",
+    "typescript": "5.7.2",
     "uuid": "^11.0.3",
     "vaul": "^1.1.2",
-    "zod": "^3.25.76",
+    "zod": "^3.24.1",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "^1.13.16",
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
     "@faker-js/faker": "^9.3.0",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.6",
+    "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/node": "22.10.2",
     "@types/react": "19.0.1",
     "@types/react-dom": "19.0.2",
     "@types/sort-by": "^1.2.3",
     "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^6.11.0",
+    "commitizen": "^4.3.1",
+    "conventional-changelog-conventionalcommits": "^9.1.0",
+    "cz-conventional-changelog": "^3.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.2.11",
     "prettier": "3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.11",
+    "semantic-release": "^24.2.9",
     "tw-animate-css": "^1.2.4",
     "wrangler": "^4.38.0"
   },
   "overrides": {
     "@types/react": "19.0.1",
     "@types/react-dom": "19.0.2"
-  },
-  "description": "<picture>   <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://user-images.githubusercontent.com/9113740/201498864-2a900c64-d88f-4ed4-b5cf-770bcb57e1f5.png\">   <source media=\"(prefers-color-scheme: light)\" srcset=\"https://user-images.githubusercontent.com/9113740/201498152-b171abb8-9225-487a-821c-6ff49ee48579.png\"> </picture>",
-  "main": "next.config.js",
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  }
 }
