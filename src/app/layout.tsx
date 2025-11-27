@@ -6,8 +6,6 @@ import NextTopLoader from 'nextjs-toploader';
 import { cookies } from 'next/headers';
 import { cn } from '@/lib/utils';
 import { fontVariables } from '@/lib/font';
-import { getWebsiteConfig } from '@/features/website/actions';
-import { generateHomeSEO } from '@/lib/seo';
 import './globals.css';
 import './theme.css';
 import LandingLayout from '@/layout/landing/LandingLayout';
@@ -19,10 +17,7 @@ const META_THEME_COLORS = {
   dark: '#09090b'
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  // NO FALLBACKS - generateHomeSEO must get real config or throw error
-  return await generateHomeSEO()
-}
+
 
 export const viewport: Viewport = {
   themeColor: META_THEME_COLORS.light
@@ -37,8 +32,7 @@ export default async function RootLayout({
   const activeThemeValue = cookieStore.get('active_theme')?.value;
   const isScaled = activeThemeValue?.endsWith('-scaled');
 
-  // Fetch website configuration for hydration - NO FALLBACKS
-  const websiteConfig = await getWebsiteConfig();
+
 
   return (
     <html lang='en' suppressHydrationWarning>
@@ -65,7 +59,7 @@ export default async function RootLayout({
       >
         <NextTopLoader showSpinner={false} />
         <NuqsAdapter>
-          <Providers activeThemeValue={activeThemeValue as string} websiteConfig={websiteConfig}>
+          <Providers activeThemeValue={activeThemeValue as string}>
 
             <main className="min-h-screen bg-background text-foreground overflow-hidden">
               <LandingLayout>

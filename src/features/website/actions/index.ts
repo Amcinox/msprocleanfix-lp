@@ -1,2 +1,0 @@
-export { getWebsiteConfig } from './getWebsiteConfig'
-
