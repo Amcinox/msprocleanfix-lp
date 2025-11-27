@@ -1,3 +1,198 @@
+// MsProCleanFix Configuration
+// Easy-to-configure settings for your cleaning service website
+
+export const siteConfig = {
+    // Business Information
+    business: {
+        name: 'MsProCleanFix',
+        tagline: 'Professional Cleaning & Fixing Services in Canada',
+        description: 'Your trusted partner for residential and commercial cleaning, maintenance, and repair services across Canada. Quality service, affordable prices, guaranteed satisfaction.',
+        logo: '/logo.PNG',
+        favicon: '/favicon.ico',
+    },
+
+    // Contact Information
+    contact: {
+        phone: '+1 (555) 123-4567', // Update with your actual phone number
+        email: 'info@msprocleanfix.ca', // Update with your actual email
+        address: '123 Main Street, Toronto, ON M5H 2N2, Canada', // Update with your actual address
+        hours: {
+            weekday: 'Monday - Friday: 8:00 AM - 6:00 PM',
+            weekend: 'Saturday: 9:00 AM - 5:00 PM',
+            sunday: 'Sunday: Closed'
+        }
+    },
+
+    // Social Media Links
+    social: {
+        facebook: 'https://facebook.com/msprocleanfix', // Update with your actual link
+        instagram: 'https://instagram.com/msprocleanfix', // Update with your actual link
+        twitter: 'https://twitter.com/msprocleanfix', // Update with your actual link or set to empty string
+        linkedin: 'https://linkedin.com/company/msprocleanfix', // Update with your actual link or set to empty string
+        youtube: '', // Optional: Add if you have a YouTube channel
+    },
+
+    // Services Offered
+    services: [
+        {
+            id: 'residential-cleaning',
+            title: 'Residential Cleaning',
+            description: 'Deep cleaning for your home including kitchens, bathrooms, living areas, and bedrooms.',
+            icon: 'Home',
+            features: ['Deep cleaning', 'Regular maintenance', 'Move-in/Move-out cleaning', 'Post-construction cleaning']
+        },
+        {
+            id: 'commercial-cleaning',
+            title: 'Commercial Cleaning',
+            description: 'Professional cleaning services for offices, retail spaces, and commercial buildings.',
+            icon: 'Building2',
+            features: ['Office cleaning', 'Retail space cleaning', 'Floor care', 'Window cleaning']
+        },
+        {
+            id: 'carpet-cleaning',
+            title: 'Carpet & Upholstery Cleaning',
+            description: 'Professional steam cleaning for carpets, rugs, and upholstered furniture.',
+            icon: 'Sofa',
+            features: ['Steam cleaning', 'Stain removal', 'Odor elimination', 'Fabric protection']
+        },
+        {
+            id: 'handyman-services',
+            title: 'Handyman & Fixing Services',
+            description: 'Quick fixes and repairs for your home or office maintenance needs.',
+            icon: 'Wrench',
+            features: ['Minor repairs', 'Furniture assembly', 'Painting', 'Basic plumbing & electrical']
+        },
+        {
+            id: 'window-cleaning',
+            title: 'Window Cleaning',
+            description: 'Crystal clear windows for residential and commercial properties.',
+            icon: 'Frame',
+            features: ['Interior & exterior windows', 'High-rise cleaning', 'Screen cleaning', 'Track & sill cleaning']
+        },
+        {
+            id: 'pressure-washing',
+            title: 'Pressure Washing',
+            description: 'Exterior cleaning for driveways, decks, patios, and building exteriors.',
+            icon: 'Droplet',
+            features: ['Driveway cleaning', 'Deck restoration', 'Patio cleaning', 'Building exterior wash']
+        }
+    ],
+
+    // Service Areas
+    serviceAreas: [
+        'Toronto',
+        'Mississauga',
+        'Brampton',
+        'Hamilton',
+        'Markham',
+        'Vaughan',
+        'Ottawa',
+        'Montreal',
+        'Vancouver',
+        'Calgary',
+        'Edmonton'
+    ],
+
+    // SEO Configuration
+    seo: {
+        title: 'MsProCleanFix - Professional Cleaning & Fixing Services in Canada',
+        description: 'Trusted cleaning and repair services across Canada. Residential & commercial cleaning, handyman services, carpet cleaning, and more. Quality guaranteed. Book now!',
+        keywords: [
+            'cleaning services Canada',
+            'professional cleaning',
+            'residential cleaning',
+            'commercial cleaning',
+            'handyman services',
+            'carpet cleaning',
+            'house cleaning',
+            'office cleaning',
+            'cleaning company Canada',
+            'home maintenance',
+            'repair services'
+        ],
+        ogImage: '/og-image.jpg', // Add an Open Graph image to public folder
+        twitterCard: 'summary_large_image',
+    },
+
+    // Features & Benefits
+    features: [
+        {
+            title: 'Experienced Professionals',
+            description: 'Our team of trained and certified cleaning professionals delivers exceptional results every time.',
+            icon: 'Award'
+        },
+        {
+            title: 'Eco-Friendly Products',
+            description: 'We use environmentally safe cleaning products that are tough on dirt but gentle on your family and pets.',
+            icon: 'Leaf'
+        },
+        {
+            title: '100% Satisfaction Guarantee',
+            description: 'Not happy with our service? We\'ll come back and make it right, or your money back.',
+            icon: 'ShieldCheck'
+        },
+        {
+            title: 'Flexible Scheduling',
+            description: 'Book services at your convenience with same-day and emergency service options available.',
+            icon: 'Calendar'
+        },
+        {
+            title: 'Affordable Pricing',
+            description: 'Competitive rates with transparent pricing and no hidden fees. Get a free quote today.',
+            icon: 'DollarSign'
+        },
+        {
+            title: 'Fully Insured & Bonded',
+            description: 'Complete peace of mind with our fully insured and bonded professional cleaning services.',
+            icon: 'Shield'
+        }
+    ],
+
+    // Testimonials
+    testimonials: [
+        {
+            name: 'Sarah Thompson',
+            location: 'Toronto, ON',
+            rating: 5,
+            text: 'MsProCleanFix transformed our home! Their attention to detail is incredible. I highly recommend their services to anyone looking for professional cleaning.',
+            service: 'Residential Cleaning'
+        },
+        {
+            name: 'David Martinez',
+            location: 'Vancouver, BC',
+            rating: 5,
+            text: 'We use MsProCleanFix for our office cleaning and they never disappoint. Professional, reliable, and thorough. Our workspace always looks fantastic.',
+            service: 'Commercial Cleaning'
+        },
+        {
+            name: 'Jennifer Lee',
+            location: 'Montreal, QC',
+            rating: 5,
+            text: 'The handyman service was excellent! They fixed multiple issues in our home quickly and professionally. Will definitely use them again.',
+            service: 'Handyman Services'
+        },
+        {
+            name: 'Michael Brown',
+            location: 'Calgary, AB',
+            rating: 5,
+            text: 'Best carpet cleaning service I\'ve ever used. They removed stains I thought were permanent. My carpets look brand new!',
+            service: 'Carpet Cleaning'
+        }
+    ],
+
+    // Call to Action
+    cta: {
+        primary: {
+            text: 'Get Free Quote',
+            href: '#contact'
+        },
+        secondary: {
+            text: 'Call Now',
+            href: 'tel:+15551234567'
+        }
+    }
+};
+
 export const defaultConfog = {
     name: 'usePromptly Template',
     description: 'A template for usePromptly',

@@ -1,30 +1,35 @@
 import Hero from '@/sections/landing/Hero'
 import Features from '@/sections/landing/Features'
+import Services from '@/sections/landing/Services'
 import Testimonials from '@/sections/landing/Testimonials'
 import CallToAction from '@/sections/landing/CallToAction'
 import Newsletter from '@/sections/landing/Newsletter'
 import { Metadata } from 'next'
+import { siteConfig } from '@/../config'
 
 export const metadata: Metadata = {
-    title: 'Next.js Template - Modern Dashboard & Landing Page',
-    description: 'A powerful Next.js template featuring a modern dashboard, landing page, and essential features for building scalable web applications.',
+    title: siteConfig.seo.title,
+    description: siteConfig.seo.description,
+    keywords: siteConfig.seo.keywords,
     openGraph: {
-        title: 'Next.js Template - Modern Dashboard & Landing Page',
-        description: 'A powerful Next.js template featuring a modern dashboard, landing page, and essential features for building scalable web applications.',
+        title: siteConfig.seo.title,
+        description: siteConfig.seo.description,
         type: 'website',
+        images: [siteConfig.seo.ogImage],
     },
     twitter: {
-        card: 'summary_large_image',
-        title: 'Next.js Template - Modern Dashboard & Landing Page',
-        description: 'A powerful Next.js template featuring a modern dashboard, landing page, and essential features for building scalable web applications.',
+        card: siteConfig.seo.twitterCard as 'summary_large_image',
+        title: siteConfig.seo.title,
+        description: siteConfig.seo.description,
+        images: [siteConfig.seo.ogImage],
     },
-    keywords: ['Next.js', 'React', 'Dashboard', 'Template', 'Web Development', 'Modern UI', 'TypeScript'],
 }
 
 export default function Home() {
     return (
         <>
             <Hero />
+            <Services />
             <Features />
             <Testimonials />
             <CallToAction />

@@ -3,15 +3,15 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X } from "lucide-react"
+import { Menu, X, Phone } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ModeToggle } from "@/layout/ThemeToggle/theme-toggle"
-import { useWebsiteConfig } from "@/features/website/hooks"
+import { Button } from "@/components/ui/button"
+import { siteConfig } from "@/../config"
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false)
     const [isScrolled, setIsScrolled] = useState(false)
-    const { data: websiteConfig } = useWebsiteConfig()
 
     useEffect(() => {
         const handleScroll = () => {
@@ -26,10 +26,13 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", handleScroll)
     }, [])
 
-    // Use config navigation or empty array as fallback
-    const headerNavigation = websiteConfig?.navigation?.headerNavigation?.sort((a, b) => a.order - b.order) || []
-    const logoTitle = websiteConfig?.general?.logo?.title || "Next"
-    const logoImageUrl = websiteConfig?.general?.logo?.imageUrl || null
+    const navLinks = [
+        { label: "Home", href: "/" },
+        { label: "Services", href: "#services" },
+        { label: "About", href: "#features" },
+        { label: "Testimonials", href: "#testimonials" },
+        { label: "Contact", href: "#contact" },
+    ]
 
     return (
         <header
@@ -43,31 +46,24 @@ export default function Navbar() {
                     {/* Logo */}
                     <Link
                         href="/"
-                        className="flex items-center space-x-2"
+                        className="flex items-center space-x-3"
                     >
-                        {logoImageUrl ? (
-                            <Image
-                                src={logoImageUrl}
-                                alt={logoTitle}
-                                width={120}
-                                height={32}
-                                className="h-8 w-auto"
-                                priority
-                            />
-                        ) : (
-                            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-                                {logoTitle}
-                            </span>
-                        )}
+                        <Image
+                            src={siteConfig.business.logo}
+                            alt={siteConfig.business.name}
+                            width={200}
+                            height={200}
+                            className="h-18 w-auto"
+                            priority
+                        />
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden md:flex items-center justify-center space-x-1">
-                        {headerNavigation.map((item) => (
+                    <nav className="hidden lg:flex items-center justify-center space-x-1">
+                        {navLinks.map((item) => (
                             <Link
                                 key={item.label}
-                                href={item.url}
-                                target={item.target}
+                                href={item.href}
                                 className="relative px-4 py-2 text-sm font-medium text-foreground/80 transition-colors duration-300 hover:text-foreground group"
                             >
                                 {item.label}
@@ -76,13 +72,19 @@ export default function Navbar() {
                         ))}
                     </nav>
 
-                    {/* Desktop Theme Toggle */}
-                    <div className="hidden md:flex items-center space-x-4">
+                    {/* Desktop Actions */}
+                    <div className="hidden lg:flex items-center space-x-4">
+                        <Button variant="outline" size="sm" asChild>
+                            <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
+                                <Phone className="h-4 w-4 mr-2" />
+                                Call Now
+                            </a>
+                        </Button>
                         <ModeToggle />
                     </div>
 
                     {/* Mobile Menu Button */}
-                    <div className="md:hidden flex items-center space-x-4">
+                    <div className="lg:hidden flex items-center space-x-4">
                         <ModeToggle />
                         <button
                             className="text-foreground/80 hover:text-foreground transition-colors duration-300"
@@ -97,19 +99,24 @@ export default function Navbar() {
 
             {/* Mobile Menu */}
             {isOpen && (
-                <div className="md:hidden bg-background/95 backdrop-blur-lg border-t border-border animate-in slide-in-from-top duration-300">
-                    <div className="container mx-auto px-4 py-6 flex flex-col space-y-6">
-                        {headerNavigation.map((item) => (
+                <div className="lg:hidden bg-background/95 backdrop-blur-lg border-t border-border animate-in slide-in-from-top duration-300">
+                    <div className="container mx-auto px-4 py-6 flex flex-col space-y-4">
+                        {navLinks.map((item) => (
                             <Link
                                 key={item.label}
-                                href={item.url}
-                                target={item.target}
+                                href={item.href}
                                 className="text-foreground/80 hover:text-foreground py-2 transition-colors duration-300 border-b border-border pb-2"
                                 onClick={() => setIsOpen(false)}
                             >
                                 {item.label}
                             </Link>
                         ))}
+                        <Button variant="default" size="sm" className="w-full" asChild>
+                            <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
+                                <Phone className="h-4 w-4 mr-2" />
+                                Call Now
+                            </a>
+                        </Button>
                     </div>
                 </div>
             )}

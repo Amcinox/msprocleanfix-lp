@@ -28,13 +28,14 @@ export default function Newsletter() {
             { threshold: 0.1 },
         )
 
-        if (sectionRef.current) {
-            observer.observe(sectionRef.current)
+        const currentRef = sectionRef.current
+        if (currentRef) {
+            observer.observe(currentRef)
         }
 
         return () => {
-            if (sectionRef.current) {
-                observer.unobserve(sectionRef.current)
+            if (currentRef) {
+                observer.unobserve(currentRef)
             }
         }
     }, [])
@@ -57,7 +58,7 @@ export default function Newsletter() {
     }
 
     return (
-        <section ref={sectionRef} className="py-20 md:py-32 relative">
+        <section id="contact" ref={sectionRef} className="py-20 md:py-32 relative">
             <div className="container mx-auto px-4">
                 <div className="max-w-2xl mx-auto">
                     <AnimatedGradientBorder
@@ -78,10 +79,10 @@ export default function Newsletter() {
                                 </div>
 
                                 <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-                                    Stay in the Loop
+                                    Get Cleaning Tips & Special Offers
                                 </h2>
-                                <p className="text-foreground/70">
-                                    Subscribe to our newsletter for exclusive updates, tips, and early access to new features.
+                                <p className="text-muted-foreground">
+                                    Subscribe to our newsletter for exclusive cleaning tips, seasonal offers, and updates on our services.
                                 </p>
 
                                 {isSubmitted ? (
@@ -91,7 +92,7 @@ export default function Newsletter() {
                                                 <Send className="h-5 w-5 text-primary-foreground" />
                                             </div>
                                             <p className="font-medium text-xl mb-2">Thank you for subscribing!</p>
-                                            <p className="text-sm text-foreground/70">We&apos;ve sent a confirmation email to your inbox.</p>
+                                            <p className="text-sm text-muted-foreground">We&apos;ve sent a confirmation email to your inbox.</p>
                                         </div>
                                     </div>
                                 ) : (
@@ -133,7 +134,7 @@ export default function Newsletter() {
                                     </p>
                                 )}
 
-                                <p className="text-xs text-foreground/50 mt-4">We respect your privacy. Unsubscribe at any time.</p>
+                                <p className="text-xs text-muted-foreground mt-4">We respect your privacy. Unsubscribe at any time.</p>
                             </div>
                         </div>
                     </AnimatedGradientBorder>

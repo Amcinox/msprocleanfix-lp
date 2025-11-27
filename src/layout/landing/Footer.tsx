@@ -1,40 +1,27 @@
 "use client"
 import Link from "next/link"
 import Image from "next/image"
-import { Facebook, Twitter, Instagram, Linkedin, Github } from "lucide-react"
+import { Facebook, Twitter, Instagram, Linkedin, MapPin, Phone, Mail, Clock } from "lucide-react"
 import { motion } from "framer-motion"
-import { useWebsiteConfig } from "@/features/website/hooks"
+import { siteConfig } from "../../../config"
 
 export default function Footer() {
     const currentYear = new Date().getFullYear()
-    const { data: websiteConfig } = useWebsiteConfig()
 
-    // Social links from config or empty array
-    const socialPlatforms = websiteConfig?.social?.platforms || []
-    const socialLinks = socialPlatforms.map(social => ({
-        platform: social.platform,
-        url: social.url,
-        icon: getIconForPlatform(social.platform)
-    }))
+    const socialLinks = [
+        { platform: "Facebook", url: siteConfig.social.facebook, icon: <Facebook size={20} /> },
+        { platform: "Instagram", url: siteConfig.social.instagram, icon: <Instagram size={20} /> },
+        { platform: "Twitter", url: siteConfig.social.twitter, icon: <Twitter size={20} /> },
+        { platform: "LinkedIn", url: siteConfig.social.linkedin, icon: <Linkedin size={20} /> },
+    ].filter(link => link.url) // Only show links that are configured
 
-    // Footer navigation from config or empty array
-    const footerNavigation = websiteConfig?.navigation?.footerNavigation?.sort((a, b) => a.order - b.order) || []
-
-    // Company info from config
-    const companyName = websiteConfig?.general?.name || "Next"
-    const logoTitle = websiteConfig?.general?.logo?.title || "Next"
-    const description = websiteConfig?.general?.description || "Building the tools developers love. Our platform helps you build, deploy, and scale your applications with ease."
-
-    function getIconForPlatform(platform: string) {
-        switch (platform.toLowerCase()) {
-            case 'facebook': return <Facebook className="h-5 w-5" />
-            case 'twitter': return <Twitter className="h-5 w-5" />
-            case 'instagram': return <Instagram className="h-5 w-5" />
-            case 'linkedin': return <Linkedin className="h-5 w-5" />
-            case 'github': return <Github className="h-5 w-5" />
-            default: return <div className="h-5 w-5 bg-foreground/20 rounded" />
-        }
-    }
+    const quickLinks = [
+        { label: "Home", url: "#home" },
+        { label: "Services", url: "#services" },
+        { label: "About Us", url: "#about" },
+        { label: "Testimonials", url: "#testimonials" },
+        { label: "Contact", url: "#contact" },
+    ]
 
     return (
         <motion.footer
@@ -51,67 +38,47 @@ export default function Footer() {
                         transition={{ type: "spring", stiffness: 300 }}
                     >
                         <Link href="/" className="flex items-center space-x-2">
-                            {websiteConfig?.general?.logo?.imageUrl ? (
-                                <div className="flex items-center space-x-2">
-                                    <Image
-                                        src={websiteConfig.general.logo.imageUrl}
-                                        alt={logoTitle}
-                                        width={40}
-                                        height={40}
-                                        className="h-10 w-auto"
-                                        priority
-                                    />
-                                    <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-                                        {logoTitle}
-                                    </span>
-                                </div>
-                            ) : (
-                                <div className="flex items-center space-x-2">
-                                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-primary/70 flex items-center justify-center relative overflow-hidden group">
-                                        <motion.span
-                                            className="text-primary-foreground font-bold text-xl relative z-10"
-                                            whileHover={{ rotate: 360 }}
-                                            transition={{ duration: 0.5 }}
-                                        >
-                                            {logoTitle.charAt(0).toUpperCase()}
-                                        </motion.span>
-                                        <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                    </div>
-                                    <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-                                        {logoTitle}
-                                    </span>
-                                </div>
-                            )}
+                            <Image
+                                src={siteConfig.business.logo}
+                                alt={siteConfig.business.name}
+                                width={140}
+                                height={50}
+                                className="h-12 w-auto"
+                            />
                         </Link>
                     </motion.div>
 
-                    <div className="flex space-x-4">
-                        {socialLinks.map((social, index) => (
-                            <motion.div
-                                key={index}
-                                whileHover={{ scale: 1.1, y: -2 }}
-                                transition={{ type: "spring", stiffness: 300 }}
-                            >
-                                <Link
-                                    href={social.url}
-                                    aria-label={social.platform}
-                                    className="h-10 w-10 flex items-center justify-center rounded-full bg-foreground/5 text-foreground/60 hover:bg-foreground/10 hover:text-foreground transition-all duration-300 hover:shadow-[0_0_15px_rgba(var(--primary),0.4)] relative overflow-hidden group"
+                    {socialLinks.length > 0 && (
+                        <div className="flex space-x-4">
+                            {socialLinks.map((social, index) => (
+                                <motion.div
+                                    key={index}
+                                    whileHover={{ scale: 1.1, y: -2 }}
+                                    transition={{ type: "spring", stiffness: 300 }}
                                 >
-                                    <motion.div
-                                        className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                        initial={false}
-                                    />
-                                    <motion.div
-                                        className="relative z-10"
-                                        whileHover={{ rotate: 360 }}
-                                        transition={{ duration: 0.5 }}
+                                    <Link
+                                        href={social.url}
+                                        aria-label={social.platform}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="h-10 w-10 flex items-center justify-center rounded-full bg-foreground/5 text-foreground/60 hover:bg-foreground/10 hover:text-foreground transition-all duration-300 hover:shadow-[0_0_15px_rgba(var(--primary),0.4)] relative overflow-hidden group"
                                     >
-                                        {social.icon}
-                                    </motion.div>
-                                </Link>
-                            </motion.div>
-                        ))}
-                    </div>
+                                        <motion.div
+                                            className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                            initial={false}
+                                        />
+                                        <motion.div
+                                            className="relative z-10"
+                                            whileHover={{ rotate: 360 }}
+                                            transition={{ duration: 0.5 }}
+                                        >
+                                            {social.icon}
+                                        </motion.div>
+                                    </Link>
+                                </motion.div>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Main footer content */}
@@ -123,9 +90,9 @@ export default function Footer() {
                         transition={{ duration: 0.5 }}
                         viewport={{ once: true }}
                     >
-                        <h3 className="font-semibold text-foreground mb-4 text-lg">About</h3>
+                        <h3 className="font-semibold text-foreground mb-4 text-lg">About Us</h3>
                         <p className="text-foreground/60 mb-6 max-w-md">
-                            {description}
+                            {siteConfig.business.description}
                         </p>
 
                         <div className="flex items-center space-x-2">
@@ -136,65 +103,126 @@ export default function Footer() {
                                 transition={{ duration: 0.5, delay: 0.2 }}
                                 viewport={{ once: true }}
                             />
-                            <p className="text-foreground/60 text-sm">Crafted with passion</p>
+                            <p className="text-foreground/60 text-sm">Professional & Reliable</p>
                         </div>
                     </motion.div>
 
-                    {footerNavigation.length > 0 && (
-                        // Use config navigation
-                        <div className="col-span-3 grid grid-cols-1 md:grid-cols-3 gap-8">
-                            <div>
-                                <h3 className="font-semibold text-foreground mb-4 text-lg">Navigation</h3>
-                                <ul className="space-y-3">
-                                    {footerNavigation.map((item, index) => (
-                                        <motion.li
-                                            key={index}
-                                            whileHover={{ x: 5 }}
-                                            transition={{ type: "spring", stiffness: 300 }}
-                                        >
-                                            <Link
-                                                href={item.url}
-                                                target={item.target}
-                                                className="text-foreground/60 hover:text-foreground transition-colors duration-300 hover:underline decoration-primary underline-offset-4 relative group"
-                                            >
-                                                {item.label}
-                                                <motion.span
-                                                    className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"
-                                                    initial={false}
-                                                />
-                                            </Link>
-                                        </motion.li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </div>
-                    )}
+                    <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.5, delay: 0.1 }}
+                        viewport={{ once: true }}
+                    >
+                        <h3 className="font-semibold text-foreground mb-4 text-lg">Quick Links</h3>
+                        <ul className="space-y-3">
+                            {quickLinks.map((item, index) => (
+                                <motion.li
+                                    key={index}
+                                    whileHover={{ x: 5 }}
+                                    transition={{ type: "spring", stiffness: 300 }}
+                                >
+                                    <Link
+                                        href={item.url}
+                                        className="text-foreground/60 hover:text-foreground transition-colors duration-300 hover:underline decoration-primary underline-offset-4 relative group"
+                                    >
+                                        {item.label}
+                                        <motion.span
+                                            className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"
+                                            initial={false}
+                                        />
+                                    </Link>
+                                </motion.li>
+                            ))}
+                        </ul>
+                    </motion.div>
+
+                    <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.5, delay: 0.2 }}
+                        viewport={{ once: true }}
+                    >
+                        <h3 className="font-semibold text-foreground mb-4 text-lg">Our Services</h3>
+                        <ul className="space-y-3">
+                            {siteConfig.services.slice(0, 5).map((service: any, index: number) => (
+                                <motion.li
+                                    key={index}
+                                    whileHover={{ x: 5 }}
+                                    transition={{ type: "spring", stiffness: 300 }}
+                                >
+                                    <Link
+                                        href="#services"
+                                        className="text-foreground/60 hover:text-foreground transition-colors duration-300"
+                                    >
+                                        {service.title}
+                                    </Link>
+                                </motion.li>
+                            ))}
+                        </ul>
+                    </motion.div>
+
+                    <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.5, delay: 0.3 }}
+                        viewport={{ once: true }}
+                    >
+                        <h3 className="font-semibold text-foreground mb-4 text-lg">Contact Info</h3>
+                        <ul className="space-y-4">
+                            <li className="flex items-start space-x-3 text-foreground/60">
+                                <MapPin size={20} className="mt-0.5 flex-shrink-0" />
+                                <span>{siteConfig.contact.address}</span>
+                            </li>
+                            <li className="flex items-center space-x-3">
+                                <Phone size={20} className="flex-shrink-0" />
+                                <Link
+                                    href={`tel:${siteConfig.contact.phone}`}
+                                    className="text-foreground/60 hover:text-foreground transition-colors"
+                                >
+                                    {siteConfig.contact.phone}
+                                </Link>
+                            </li>
+                            <li className="flex items-center space-x-3">
+                                <Mail size={20} className="flex-shrink-0" />
+                                <Link
+                                    href={`mailto:${siteConfig.contact.email}`}
+                                    className="text-foreground/60 hover:text-foreground transition-colors"
+                                >
+                                    {siteConfig.contact.email}
+                                </Link>
+                            </li>
+                            <li className="flex flex-col space-y-1 text-foreground/60">
+                                <div className="flex items-center space-x-3">
+                                    <Clock size={20} className="flex-shrink-0" />
+                                    <span className="font-semibold">Business Hours</span>
+                                </div>
+                                <div className="ml-8 text-sm">
+                                    <div>Mon-Fri: {siteConfig.contact.hours.weekday}</div>
+                                    <div>Sat: {siteConfig.contact.hours.weekend}</div>
+                                    <div>Sun: {siteConfig.contact.hours.sunday}</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </motion.div>
                 </div>
 
                 {/* Bottom section with copyright */}
                 <motion.div
-                    className="pt-8 flex flex-col md:flex-row items-center justify-between"
+                    className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 }}
                     viewport={{ once: true }}
                 >
-                    <p className="text-foreground/40 text-sm mb-4 md:mb-0">© {currentYear} {companyName}. All rights reserved.</p>
+                    <p className="text-foreground/40 text-sm text-center md:text-left">
+                        © {currentYear} {siteConfig.business.name}. All rights reserved.
+                    </p>
 
-                    <motion.div
-                        className="flex items-center space-x-2"
-                        whileHover={{ scale: 1.05 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                    >
-                        <Image
-                            src="/placeholder.svg?height=24&width=24"
-                            alt="Verified by"
-                            width={24}
-                            height={24}
-                            className="opacity-50"
-                        />
-                        <p className="text-foreground/40 text-sm">ISO 27001 Certified</p>
-                    </motion.div>
+                    <div className="flex items-center space-x-4 text-foreground/40 text-sm">
+                        <span>🧹 Professional Cleaning Services</span>
+                        <span className="hidden md:inline">•</span>
+                        <span>🇨🇦 Serving Canada</span>
+                    </div>
                 </motion.div>
             </div>
         </motion.footer>
