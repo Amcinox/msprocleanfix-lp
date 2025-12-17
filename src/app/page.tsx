@@ -1,9 +1,7 @@
 import Hero from '@/sections/landing/Hero'
-import Features from '@/sections/landing/Features'
-import Services from '@/sections/landing/Services'
 import Testimonials from '@/sections/landing/Testimonials'
 import CallToAction from '@/sections/landing/CallToAction'
-import Newsletter from '@/sections/landing/Newsletter'
+import CleaningPackages from '@/sections/landing/CleaningPackages'
 import { Metadata } from 'next'
 import { siteConfig } from '@/../config'
 
@@ -29,11 +27,9 @@ export default function Home() {
     return (
         <>
             <Hero />
-            <Services />
-            <Features />
+            <CleaningPackages />
             <Testimonials />
             <CallToAction />
-            <Newsletter />
         </>
     )
 }

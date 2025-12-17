@@ -17,14 +17,18 @@ const iconMap: Record<string, any> = {
 
 export default function Services() {
     return (
-        <section id="services" className="py-20 md:py-32 relative">
-            {/* Background elements */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        <section id="services" className="py-20 md:py-32 relative bg-white dark:bg-background">
+            {/* Background decorations */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-300 to-transparent opacity-50"></div>
 
             <div className="container relative z-10 mx-auto px-4">
+                {/* Section Header */}
                 <div className="text-center mb-16 space-y-4">
-                    <h2 className="text-3xl md:text-4xl font-bold">Our Services</h2>
-                    <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                    <span className="inline-block px-4 py-1.5 rounded-full bg-sky-100 text-sky-700 text-sm font-medium dark:bg-sky-900/50 dark:text-sky-300">
+                        What We Offer
+                    </span>
+                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">Our Services</h2>
+                    <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
                         From residential cleaning to commercial maintenance, we offer a comprehensive range of services
                         to keep your spaces spotless and well-maintained.
                     </p>
@@ -36,27 +40,27 @@ export default function Services() {
                         return (
                             <Card
                                 key={service.id}
-                                className="group hover:shadow-lg transition-all duration-300 hover:border-primary/50 animate-in fade-in slide-in-from-bottom-4"
+                                className="group hover:shadow-xl hover:shadow-sky-500/10 transition-all duration-300 border-sky-100 hover:border-sky-300 dark:border-sky-900 dark:hover:border-sky-700 bg-gradient-to-br from-white to-sky-50/50 dark:from-gray-900 dark:to-sky-950/30 animate-in fade-in slide-in-from-bottom-4 rounded-2xl"
                                 style={{ animationDelay: `${index * 100}ms` }}
                             >
                                 <CardHeader>
                                     <div className="flex items-start justify-between mb-4">
-                                        <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors duration-300">
-                                            <IconComponent className="h-6 w-6 text-primary" />
+                                        <div className="p-3 rounded-xl bg-sky-100 group-hover:bg-sky-200 dark:bg-sky-900/50 dark:group-hover:bg-sky-800/50 transition-colors duration-300">
+                                            <IconComponent className="h-6 w-6 text-sky-600 dark:text-sky-400" />
                                         </div>
                                     </div>
-                                    <CardTitle className="text-xl group-hover:text-primary transition-colors">
+                                    <CardTitle className="text-xl text-gray-800 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400 transition-colors">
                                         {service.title}
                                     </CardTitle>
-                                    <CardDescription className="text-muted-foreground">
+                                    <CardDescription className="text-gray-600 dark:text-gray-400">
                                         {service.description}
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <ul className="space-y-2">
                                         {service.features.map((feature, featureIndex) => (
-                                            <li key={featureIndex} className="flex items-start gap-2 text-sm text-muted-foreground">
-                                                <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                            <li key={featureIndex} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                                <CheckCircle className="h-4 w-4 text-sky-500 mt-0.5 flex-shrink-0" />
                                                 <span>{feature}</span>
                                             </li>
                                         ))}
@@ -68,10 +72,10 @@ export default function Services() {
                 </div>
 
                 {/* Service Areas */}
-                <div className="bg-muted/50 rounded-2xl p-8 md:p-12 border border-border">
+                <div className="bg-gradient-to-br from-sky-50 to-sky-100/50 dark:from-sky-950/50 dark:to-sky-900/30 rounded-3xl p-8 md:p-12 border border-sky-200/50 dark:border-sky-800/50">
                     <div className="text-center mb-8">
-                        <h3 className="text-2xl font-bold mb-3">Serving Communities Across Canada</h3>
-                        <p className="text-muted-foreground">
+                        <h3 className="text-2xl font-bold mb-3 text-gray-800 dark:text-white">Serving Communities Across Canada</h3>
+                        <p className="text-gray-600 dark:text-gray-300">
                             We proudly serve clients in major cities and surrounding areas throughout Canada
                         </p>
                     </div>
@@ -79,14 +83,14 @@ export default function Services() {
                         {siteConfig.serviceAreas.map((area) => (
                             <div
                                 key={area}
-                                className="px-4 py-2 bg-background rounded-full border border-border text-sm font-medium hover:border-primary hover:text-primary transition-colors"
+                                className="px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-sky-200 dark:border-sky-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors shadow-sm"
                             >
                                 {area}
                             </div>
                         ))}
                     </div>
                     <div className="text-center">
-                        <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90" asChild>
+                        <Button size="lg" className="bg-sky-500 text-white hover:bg-sky-600 shadow-lg shadow-sky-500/25 rounded-xl" asChild>
                             <a href={siteConfig.cta.primary.href}>
                                 Book Your Service Today
                             </a>

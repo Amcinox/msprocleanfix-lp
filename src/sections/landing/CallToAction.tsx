@@ -35,50 +35,50 @@ export default function CallToAction() {
     }, [])
 
     return (
-        <section ref={sectionRef} className="py-20 md:py-32 relative">
-            {/* Background elements */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-primary/5"></div>
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        <section ref={sectionRef} className="py-20 md:py-32 relative bg-gradient-to-b from-white to-sky-50 dark:from-background dark:to-sky-950/20">
+            {/* Background decorations */}
+            <div className="absolute top-20 left-10 w-32 h-32 bg-sky-200/40 rounded-full blur-2xl"></div>
+            <div className="absolute bottom-20 right-10 w-40 h-40 bg-sky-300/30 rounded-full blur-3xl"></div>
 
             {/* Animated gradient border */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent opacity-30"></div>
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent opacity-30"></div>
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-40"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-40"></div>
 
             <div className="container relative z-10 mx-auto px-4">
                 <div className="max-w-3xl mx-auto">
                     <AnimatedGradientBorder
-                        containerClassName="rounded-2xl"
+                        containerClassName="rounded-3xl"
                         gradientClassName="opacity-70"
                         animationDuration={6}
-                        fromColor="from-primary"
-                        toColor="to-primary/70"
+                        fromColor="from-sky-400"
+                        toColor="to-sky-600"
                     >
-                        <div className="relative p-8 md:p-12 rounded-2xl overflow-hidden bg-background">
+                        <div className="relative p-8 md:p-12 rounded-3xl overflow-hidden bg-white dark:bg-gray-900">
                             {/* Background glow */}
-                            <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/30 rounded-full filter blur-3xl opacity-30 animate-pulse"></div>
-                            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-primary/30 rounded-full filter blur-3xl opacity-30 animate-pulse delay-700"></div>
+                            <div className="absolute -top-24 -right-24 w-64 h-64 bg-sky-300/40 rounded-full filter blur-3xl opacity-40 animate-pulse"></div>
+                            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-sky-200/40 rounded-full filter blur-3xl opacity-40 animate-pulse delay-700"></div>
 
                             <div className="relative text-center space-y-8">
                                 <div className="inline-flex items-center justify-center mb-2">
-                                    <Sparkles className="h-6 w-6 text-primary mr-2" />
-                                    <span className="text-sm font-medium text-primary">Book Your Service Today</span>
+                                    <Sparkles className="h-6 w-6 text-sky-500 mr-2" />
+                                    <span className="text-sm font-medium text-sky-600 dark:text-sky-400">Book Your Service Today</span>
                                 </div>
 
-                                <h2 className="text-3xl md:text-4xl font-bold">
+                                <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white">
                                     Ready for a spotless clean?
                                 </h2>
-                                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                                <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
                                     Experience the {siteConfig.business.name} difference. Our professional team is ready to transform
                                     your space with exceptional cleaning and maintenance services.
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                                     <Button
                                         size="lg"
-                                        className="group relative bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 transition-all duration-300 hover:shadow-[0_0_20px_rgba(var(--primary),0.5)] px-8 overflow-hidden"
+                                        className="group relative bg-sky-500 hover:bg-sky-600 transition-all duration-300 hover:shadow-lg hover:shadow-sky-500/30 px-8 overflow-hidden text-white rounded-xl"
                                         asChild
                                     >
                                         <a href={siteConfig.cta.primary.href}>
-                                            <span className="relative flex items-center text-primary-foreground">
+                                            <span className="relative flex items-center">
                                                 <span>{siteConfig.cta.primary.text}</span>
                                             </span>
                                         </a>
@@ -86,7 +86,7 @@ export default function CallToAction() {
                                     <Button
                                         size="lg"
                                         variant="outline"
-                                        className="border-primary hover:bg-primary/10"
+                                        className="border-sky-300 text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:text-sky-300 dark:hover:bg-sky-900/30 rounded-xl"
                                         asChild
                                     >
                                         <a href={siteConfig.cta.secondary.href}>
@@ -95,7 +95,7 @@ export default function CallToAction() {
                                         </a>
                                     </Button>
                                 </div>
-                                <p className="text-sm text-muted-foreground">
+                                <p className="text-sm text-gray-500 dark:text-gray-400">
                                     Available {siteConfig.contact.hours.weekday}
                                 </p>
                             </div>
